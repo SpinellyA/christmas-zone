@@ -33,6 +33,7 @@ api/
     Shared/Security/           Policies (signed in, Host, the TV), rate limits, proxy and auth settings,
                                session versions (ending a friend's sessions)
     Shared/Time/ManilaTime.cs  Turns Manila (UTC+8) clock times into UTC
+    Shared/WebApp/             Serves the built web app when hosted (clean URLs, the app shell, player card previews)
   TheChristmasZone.Api.Tests/  xUnit tests
     Unit/                      Plain tests of logic (leaderboard scoring, party times, tags, photos)
     Integration/               Real HTTP calls against the real API and a throwaway PostgreSQL
@@ -376,7 +377,7 @@ Example: seats Lechon ₱6,000 (Bea) and Ice ₱400 (Dex) on the tab, five frien
 > signing key and blur secret, and the DevHost code `261226` are public to anyone who can read this repository.
 > Production gets fresh random values (Render makes the two secrets itself; see `../DEPLOY.md`).
 
-Hosting on Render with Supabase is written up step by step in [`../DEPLOY.md`](../DEPLOY.md) (with `../render.yaml` and `Dockerfile`).
+Hosting on Render with Supabase is written up step by step in [`../DEPLOY.md`](../DEPLOY.md) (with `../render.yaml` and `../Dockerfile`). Hosted, it's **one service**: the API also serves the built web app from its own address (see "Serving the web app" below), so there's no separate site and no CORS to set.
 
 Nothing secret lives in `appsettings.json`. On the host, set these as environment variables or secrets (a double underscore `__` stands for a `:` in the setting name):
 
@@ -385,7 +386,8 @@ Nothing secret lives in `appsettings.json`. On the host, set these as environmen
 | `Auth__JwtSigningKey` | A random secret of at least 32 characters that signs session tokens. The API won't start without it. The key in `appsettings.Development.json` is for local development only. |
 | `Locations__BlurSecret` | A random secret of at least 32 characters that decides everyone's blurred map spot. The API won't start without it. Keep it as secret as the signing key: with it, the blur could be undone. The one in `appsettings.Development.json` is for local development only. |
 | `ConnectionStrings__Party` | The PostgreSQL connection string, e.g. `Host=...;Port=5432;Database=thechristmaszone;Username=...;Password=...` |
-| `Cors__WebAppOrigins__0` (`__1`, ...) | The web app's address(es), e.g. `https://tcz.example`. Only these origins can call the API from a browser. |
+| `Cors__WebAppOrigins__0` (`__1`, ...) | Optional. Only for a web app on **another** address (local development sets `http://localhost:5186` and `5187` in `appsettings.Development.json`). The hosted site is served by the API itself, so it needs none. |
+| `WebApp__Folder` | Where the built web app is (default `wwwroot` next to the API; the image sets `/app/wwwroot`). Served only when the folder exists. |
 | `ForwardedHeaders__Enabled` | `true` when the API sits behind a hosting proxy, so the rate limits see real caller IPs (from `X-Forwarded-For`). Off by default, because without a proxy anyone could fake that header. |
 | `ForwardedHeaders__KnownProxies__0` / `ForwardedHeaders__KnownNetworks__0` | The proxy's IP (`10.0.0.5`) or network (`10.0.0.0/8`) to trust. With neither, only a proxy on the same machine is trusted. |
 | `ForwardedHeaders__TrustAnyProxy` | `true` to trust the header from anywhere. Only where the API can't be reached except through the proxy. |
@@ -397,9 +399,20 @@ Nothing secret lives in `appsettings.json`. On the host, set these as environmen
 
 The first Host comes from `Host__Tag`, `Host__FullName` and `Host__Code` (see "The first Host"). Set them before the first start; once the Host exists they're ignored, so they can be removed. Never reuse the Development values.
 
-**`GET /health`** answers `200` with the text `Healthy` to anyone, once the API has started (migrations run before it starts listening). It says nothing about the database. The host's health check and the web build's wake-up call (`web/scripts/wakeApi.ts`) use it.
+**`GET /health`** answers `200` with the text `Healthy` to anyone, once the API has started (migrations run before it starts listening). It says nothing about the database. The host's health check, an uptime monitor, and a web build against an API elsewhere (`web/scripts/wakeApi.ts`) use it.
 
-**The container.** `docker build -t tcz-api .` in this folder builds the image (`Dockerfile`: the .NET 10 SDK builds, the small chiseled ASP.NET runtime runs it as a non-root user). It listens on 8080, or on `PORT` when that's set.
+**The container.** `docker build -t tcz .` in the **repository root** builds the image (`../Dockerfile`): Node builds the web app with `VITE_API_URL=/`, the .NET 10 SDK publishes the API, and the small chiseled ASP.NET runtime runs both as a non-root user, with the site in `/app/wwwroot`. It listens on 8080, or on `PORT` when that's set.
+
+### Serving the web app
+
+When `WebApp:Folder` exists (in the container), the API serves the built SvelteKit site from the same address (`Shared/WebApp/`, wired in Program.cs by `UseWebApp()` right after the forwarded headers, before CORS, sign-in and the rate limits). Without the folder (your own machine) nothing changes.
+
+- `/api`, `/hubs` and `/health` are always the API's: they never fall back to a page, so an unknown `/api/...` stays a 404.
+- A file that exists is served; `/x` is served `x/index.html` (clean URLs, `/` is `index.html`); a missing file under `/_app/` is a 404.
+- Any other GET gets the app shell, `200.html` (read once and kept in memory). For `/participants/{slug}` the API first puts that person's `<title>`, `og:*` and `twitter:*` tags into its head (`PlayerCardMetaReader`, worded like the web app's `playerCardMeta.ts`, HTML-escaped); an unknown slug gets the party's name and tagline. If the database can't answer, the plain shell goes out.
+- `/_app/immutable/*` is cached for a year (`immutable`); pages and everything else are `no-cache`.
+
+To try it locally: `npm run build` in `web/` with `VITE_API_URL=/`, then run the API with `WebApp__Folder` pointing at `web/build` (or copy the build to `TheChristmasZone.Api/wwwroot`, which Git ignores) and open http://localhost:5300.
 
 ## 4. Point the web app at the API
 
@@ -407,6 +420,7 @@ The web app chooses its data source from the `VITE_API_URL` environment variable
 
 - **Not set:** in-memory mock data, the same as before. `npm run build` works with no API running. The demo has twelve friends who are in and two who are invited (no photos), a demo invite at `/invite/demo-kai`, and any demo tag with any six digits signs in. Admin's Invites tool works too, but only in that browser's memory, and it hands out made-up codes.
 - **Set:** everything comes from the API and every change is saved there: sign-in, the party data, Secret Santa, wishlists, awards, potluck, songs and the Admin tools.
+- **Set to `/`:** the same, with the API at the page's own address (`/api/...`, `/hubs/party`). That's how the Docker image builds the hosted site. The build doesn't wait for an API: the public pages are prerendered as the neutral shell (no people), and the API adds player card previews when it serves them.
 
 With the API running, in PowerShell:
 
@@ -418,7 +432,7 @@ npm run dev
 
 (bash: `VITE_API_URL=http://localhost:5300 npm run dev`)
 
-If you run `npm run build` with the variable set, the prerendered public pages (landing, guest list, player cards) are built from the API's data. The build first asks the API's `/health` (retrying for up to about two minutes, which also wakes a sleeping host). If it never answers, the build doesn't fail: the pages are built as a neutral shell with no people and no program (never the demo friends), and the browser reads the real data when a page opens (see `web/src/lib/app/prerender/`). Without the variable, they're built from the seed files. Either way, in API mode the guest list and crew are read again in the browser, and a player card for someone invited after the build still loads (the static host serves the app shell).
+If you run `npm run build` with the variable set, the prerendered public pages (landing, guest list, player cards) are built from the API's data. The build first asks the API's `/health` (retrying for up to about two minutes, which also wakes a sleeping host). If it never answers, the build doesn't fail: the pages are built as a neutral shell with no people and no program (never the demo friends), and the browser reads the real data when a page opens (see `web/src/lib/app/prerender/`). Without the variable, they're built from the seed files. Either way, in API mode the guest list and crew are read again in the browser, and a player card for someone invited after the build still loads (the API serves the app shell).
 
 Good to know in API mode:
 
@@ -428,7 +442,7 @@ Good to know in API mode:
 - **Joining and signing in.** A friend's invite link opens `/invite/{token}` (a browser-only page, never prerendered): it calls `GET /api/invites/{token}` to say "Hello, [Tag]" (with their photo), shows the party details (date, venue, dress code, what to bring, countdown), and sends the 6-digit code to `POST /api/invites/{token}/join`. The right code switches their light on ("You're officially in") and keeps the session. A wrong code, a lockout (the wait comes from `Retry-After`) and a dead link (404) are each explained on the page. Later, `/join` is the sign-in page: gamer tag + the same code, sent to `POST /api/session`, with the same messages. The old `/join/{token}` PIN page is gone.
 - **The Host** is whoever the session's `isHost` says (kept with the token in `tcz.session`); Admin shows only for them. Admin's **Invites** tool creates invites (tag, full name, photo with preview; checked in the browser first, then by the API, with its messages shown under the right field), shows the code and full link **once** with Copy buttons and a ready-to-paste message, and lists everyone with edit, new code, new link and take back (while still invited).
 - **The guest list and the crew** show the officially-in normally and the invited in a separate, dimmed section. The prerendered pages are read again in the browser, so new joiners appear without a rebuild, and `GuestsChanged` refreshes the guest list, the crew, Admin's list and the TV's avatar wall live (only when the browser has a session, since the hub needs one). An invited person's player card shows a "not in yet" light instead of a card.
-- **Photos** come from `photoUrl`, which the web app prefixes with `VITE_API_URL`. People without one show as their light.
+- **Photos** come from `photoUrl`, which the web app prefixes with `VITE_API_URL` (nothing to prefix with `/`). People without one show as their light.
 - The demo tools that skip the code ("Demo: pick who you are" on /join, "Switch who you are", "any six digits work") are hidden, and so are the ones that would change real data: the Secret Santa state in the Demo menu and on the Santa page, and "Simulate new announcement" (Demo menu and TV). Only the clock presets are left, and they change only that screen's clock. Everything is still there on the mock data.
 - The awards and the wishlist lock follow the **server's** clock: the demo clock can't unseal the winners or reopen a locked wishlist.
 - The session token is kept in the browser's localStorage (`tcz.session`, which also records whether it's a friend or the TV). When the API answers 401 (expired, refused, or the Host gave you a new code), the app forgets you and sends you to `/join` to sign in with your tag and code.

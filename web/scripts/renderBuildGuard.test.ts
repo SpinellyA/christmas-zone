@@ -7,7 +7,11 @@ describe('building on Render without the API address', () => {
 		expect(missingApiUrlProblem({ RENDER: 'true', VITE_API_URL: '  ' })).toContain('VITE_API_URL');
 	});
 
-	it('lets Render build when the address is there', () => {
+	it('lets Render build the same-origin site (the API serves it)', () => {
+		expect(missingApiUrlProblem({ RENDER: 'true', VITE_API_URL: '/' })).toBeNull();
+	});
+
+	it('lets Render build when a full address is there', () => {
 		expect(
 			missingApiUrlProblem({ RENDER: 'true', VITE_API_URL: 'https://tcz-api.onrender.com' })
 		).toBeNull();

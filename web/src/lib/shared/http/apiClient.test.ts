@@ -14,6 +14,17 @@ describe('ApiClient', () => {
 		expect(fetch.requestedUrls).toEqual(['http://localhost:5300/api/venue']);
 	});
 
+	it('calls relative addresses when the API is the same origin ("/")', async () => {
+		const fetch = fakeFetch({ '/api/venue': { name: 'The TCZ House' } });
+		const api = new ApiClient('/', fetch);
+
+		const venue = await api.getJson<{ name: string }>('/api/venue');
+
+		expect(venue.name).toBe('The TCZ House');
+		expect(fetch.requestedUrls).toEqual(['/api/venue']);
+		expect(api.urlFor('/api/participants/mika/photo?v=1')).toBe('/api/participants/mika/photo?v=1');
+	});
+
 	it('throws when the API answers with an error', async () => {
 		const api = new ApiClient('http://localhost:5300', fakeFetch({}));
 

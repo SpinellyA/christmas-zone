@@ -2,9 +2,10 @@ import { existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 
 /**
- * Render's static sites serve `participants/index.html` at `/participants` (and `/participants/`), but they don't
- * look for `participants.html`. SvelteKit writes a prerendered page as `participants.html`, so without this step
- * Render would answer `/participants` with the app shell (`200.html`, via the rewrite) instead of the real page.
+ * The API (which serves the built site, see api/TheChristmasZone.Api/Shared/WebApp/WebAppRouting.cs) and most static
+ * hosts serve `participants/index.html` at `/participants` (and `/participants/`), but they don't look for
+ * `participants.html`. SvelteKit writes a prerendered page as `participants.html`, so without this step
+ * `/participants` would get the app shell (`200.html`) instead of the real page.
  *
  * This moves every prerendered page `x.html` to `x/index.html` after the build. The root `index.html` and the
  * fallback `200.html` stay where they are. Links don't change: SvelteKit still uses addresses without a slash.

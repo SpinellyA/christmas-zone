@@ -1,18 +1,18 @@
-# Render Blueprint: the API (a Docker web service) and the web app (a static site).
+# Render Blueprint: the whole site as ONE web service. The ASP.NET Core API runs in Docker and also serves the built
+# SvelteKit site from the same address (Dockerfile at the repository root).
 # Step-by-step setup, every setting explained: DEPLOY.md. Blueprint reference: https://render.com/docs/blueprint-spec
 #
 # "sync: false" values are asked for once, when the Blueprint is first created. After that, change them on the
 # service's Environment page (Render ignores sync: false entries when it syncs an existing Blueprint).
 
 services:
-  # --- The API: ASP.NET Core in a container, built from api/Dockerfile ----------------------------------------------
   - type: web
-    name: tcz-api
+    name: tcz
     runtime: docker
-    rootDir: api                 # build context and Dockerfile are relative to this; changes elsewhere don't redeploy it
-    dockerfilePath: ./Dockerfile
-    region: singapore            # nearest Render region to Cebu; can't be changed later
-    plan: free                   # sleeps after 15 idle minutes (see DEPLOY.md, "Free plan caveats")
+    dockerfilePath: ./Dockerfile   # builds the web app (Node), then the API (.NET), into one image
+    dockerContext: .               # the repository root: the image needs both web/ and api/
+    region: singapore              # nearest Render region to Cebu; can't be changed later
+    plan: free                     # sleeps after 15 idle minutes (see DEPLOY.md, "Free plan caveats")
     healthCheckPath: /health
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
@@ -35,9 +35,6 @@ services:
         sync: false
       - key: Host__Code
         sync: false
-      # The static site's address, e.g. https://tcz-web.onrender.com (no trailing slash).
-      - key: Cors__WebAppOrigins__0
-        sync: false
       # Render's edge (Cloudflare) is the only way in, and it sets CF-Connecting-IP to the real caller.
       - key: ForwardedHeaders__Enabled
         value: "true"
@@ -48,29 +45,4 @@ services:
       # How often the automatic Secret Santa checks the draw date (seconds).
       - key: SecretSanta__CheckEverySeconds
         value: "30"
-
-  # --- The web app: SvelteKit, prerendered public pages + the app shell (200.html) ----------------------------------
-  - type: web
-    name: tcz-web
-    runtime: static
-    rootDir: web
-    buildCommand: npm ci && npm run build
-    staticPublishPath: build
-    envVars:
-      # The API's address, e.g. https://tcz-api.onrender.com (no trailing slash). Without it the site builds on the
-      # demo data, so it must be set before the site's first real build.
-      - key: VITE_API_URL
-        sync: false
-      - key: NODE_VERSION
-        value: "24"
-    routes:
-      # Files win over rules on Render, so this only catches addresses with no file: /invite/..., /admin/..., /tab,
-      # a player card for someone invited after the last build... The app shell then shows the right page.
-      - type: rewrite
-        source: /*
-        destination: /200.html
-    headers:
-      # Hashed file names: a new build makes new names, so browsers may keep these forever.
-      - path: /_app/immutable/*
-        name: Cache-Control
-        value: public, max-age=31536000, immutable
+      # No VITE_API_URL (the Dockerfile bakes in "/": same address) and no CORS origins (one origin needs none).

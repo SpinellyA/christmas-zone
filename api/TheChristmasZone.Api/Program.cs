@@ -9,6 +9,7 @@ using TheChristmasZone.Api.Features.SecretSanta;
 using TheChristmasZone.Api.Features.SignIn;
 using TheChristmasZone.Api.Shared.Hosting;
 using TheChristmasZone.Api.Shared.Security;
+using TheChristmasZone.Api.Shared.WebApp;
 
 const string WebAppCorsPolicy = "WebApp";
 
@@ -27,7 +28,8 @@ builder.Services.AddDbContext<PartyDbContext>((services, options) => options
     .UseSeeding((context, _) => PartySeeder.Seed((PartyDbContext)context))
     .UseAsyncSeeding((context, _, ct) => PartySeeder.SeedAsync((PartyDbContext)context, ct)));
 
-// The SvelteKit app runs on another port, so the browser needs permission to call us.
+// In local development the SvelteKit app runs on another port (5186), so the browser needs permission to call us.
+// Hosted, the API serves the site itself (same address), so no origin is needed and Cors:WebAppOrigins can stay empty.
 // It reads with GET, writes with POST/PUT/DELETE, and sends its session token in the Authorization header.
 // The live-update client (SignalR) also sends X-Requested-With and X-SignalR-User-Agent when it connects.
 // No cookies are involved anywhere (the token is a header or, for the hub's WebSocket, ?access_token=),
@@ -55,6 +57,9 @@ builder.Services.AddSecretSantaSchedule(builder.Configuration);
 // GET /health answers "Healthy" once the API is up (after migrations): the host's health check and the web build use it.
 builder.Services.AddHealthChecks();
 
+// The built web app, served from the same address when its folder is there (the container); see Shared/WebApp.
+builder.Services.AddWebApp();
+
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
@@ -76,6 +81,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 app.UsePartyForwardedHeaders(); // first: the rate limits need the real caller IP behind a proxy
+app.UseWebApp(); // the site's pages and files; /api, /hubs and /health pass straight through to the API below
 app.UseCors(WebAppCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();

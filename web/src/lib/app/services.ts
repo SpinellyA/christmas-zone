@@ -1,7 +1,8 @@
 /**
  * The composition root: the one place that picks an implementation for every service.
  *
- * When `VITE_API_URL` is set (e.g. "http://localhost:5300"), everything goes to the .NET API in `api/`
+ * When `VITE_API_URL` is set (e.g. "http://localhost:5300", or "/" when the API serves this site from its own
+ * address), everything goes to the .NET API in `api/`
  * through the `Http...` services, with the session token on every call: reads, sign-in and every write.
  * When it isn't, everything runs on the in-memory mock data, with the API's rules. Pages only see the interfaces.
  * With the API, `liveUpdates` also keeps a SignalR connection open, so other people's changes show up live.
@@ -81,7 +82,8 @@ import { SessionTokenStore } from '#lib/shared/http/sessionTokenStore.ts';
 const configuredApiUrl = apiBaseUrl();
 
 /**
- * Building with an API that didn't answer (asleep or deploying): the public pages are prerendered from a neutral shell
+ * Building with an API that didn't answer (asleep or deploying), or a same-origin build (`VITE_API_URL=/`, where no
+ * API runs while the image builds): the public pages are prerendered from a neutral shell
  * (no people, no program) and read the real data in the browser. See `prerender/prerenderData.ts`.
  */
 const shell =

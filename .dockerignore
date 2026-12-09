@@ -1,0 +1,48 @@
+# The image needs only web/ (its source) and api/TheChristmasZone.Api/. Keep out build output, installed packages,
+# tests, docs, design notes and local settings: smaller uploads, faster builds, nothing private in the image.
+
+# Version control, editors, tools
+.git
+.gitignore
+.vs/
+**/.vs/
+.vscode/
+**/.vscode/
+.idea/
+.playwright-mcp/
+.impeccable/
+**/.impeccable/
+.claude/
+
+# Docs and deploy config (not needed inside the image)
+*.md
+**/*.md
+render.yaml
+Dockerfile
+.dockerignore
+
+# The web app: installed packages and build output are made fresh inside the image
+web/node_modules/
+web/build/
+web/.svelte-kit/
+web/.output/
+**/vite.config.*.timestamp-*
+
+# Local settings: a local web/.env could point the build at localhost. The image bakes VITE_API_URL=/ in instead.
+**/.env
+**/.env.*
+
+# The API: only the app project goes in
+api/TheChristmasZone.Api.Tests/
+api/compose.yaml
+api/dotnet-tools.json
+api/TheChristmasZone.slnx
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+# Production gets everything from environment variables (see DEPLOY.md).
+**/appsettings.Development.json
+**/Properties/launchSettings.json
+# A site copied in by hand for a local try-out; the image copies the fresh build there itself.
+api/TheChristmasZone.Api/wwwroot/

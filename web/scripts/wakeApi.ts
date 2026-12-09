@@ -1,8 +1,8 @@
 /**
- * Before the build prerenders the public pages from the API, make sure the API is awake.
+ * Before a build prerenders the public pages from an API somewhere else (`VITE_API_URL` is a full address; the
+ * hosted same-origin build skips this, see apiUrlMode.ts), make sure the API is awake.
  *
- * On Render's free plan the API sleeps after 15 idle minutes and takes about a minute to wake up, and it may still be
- * deploying when the site builds. So this asks `GET /health` until it answers, waiting longer each time
+ * A free host's API may sleep after idle minutes and take about a minute to wake up, or still be deploying. So this asks `GET /health` until it answers, waiting longer each time
  * (2, 4, 8, 16, then every 30 seconds), for up to two minutes. Asking also wakes it up.
  *
  * Only a 200 with the exact text "Healthy" counts: a host's "waking up" page doesn't.

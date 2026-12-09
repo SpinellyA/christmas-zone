@@ -6,6 +6,8 @@ obj/
 TestResults/
 *.trx
 coverage*.xml
+# A copy of web/build for trying the one-service site locally (the Docker image puts the site there itself).
+api/TheChristmasZone.Api/wwwroot/
 
 # --- Node / SvelteKit (web/) --------------------------------------------------------------------------------------
 node_modules/

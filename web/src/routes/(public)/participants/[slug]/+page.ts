@@ -13,7 +13,8 @@ const noScores: LeaderboardEntry[] = [];
 
 /**
  * Prerender one player card per person on the guest list at build time, so each has its own link preview.
- * Anyone invited after the build is still found: the static host serves the app shell and this load runs in the browser.
+ * Anyone invited after the build is still found: the API serves the app shell (with their link preview) and this load
+ * runs in the browser. The same-origin image build has nobody to prerender, so every card goes that way.
  */
 export const entries: EntryGenerator = async () =>
 	(await participantService.getAll()).map((person) => ({ slug: person.slug }));

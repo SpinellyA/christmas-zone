@@ -24,6 +24,16 @@ describe('what the public pages are prerendered from', () => {
 		).toBe('shell');
 	});
 
+	it('builds the neutral shell for the same-origin image, then uses the API in the browser', () => {
+		// vite.config.ts reports "didn't answer" for VITE_API_URL=/ without asking anything.
+		expect(prerenderData({ isBuilding: true, apiUrl: '/', apiAnsweredAtBuild: false })).toBe(
+			'shell'
+		);
+		expect(prerenderData({ isBuilding: false, apiUrl: '/', apiAnsweredAtBuild: false })).toBe(
+			'api'
+		);
+	});
+
 	it('always uses the API in the browser, whatever the build saw', () => {
 		expect(
 			prerenderData({ isBuilding: false, apiUrl: 'https://api.example', apiAnsweredAtBuild: false })

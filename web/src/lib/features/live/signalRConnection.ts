@@ -1,6 +1,6 @@
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import type { LiveConnection, LiveConnectionOptions } from './liveConnection.ts';
-import { PARTY_HUB_PATH } from './partyHubEvents.ts';
+import { partyHubUrl } from './partyHubUrl.ts';
 import { SessionAwareHttpClient } from './sessionAwareHttpClient.ts';
 
 /**
@@ -16,7 +16,7 @@ export function createSignalRConnection(
 	options: LiveConnectionOptions
 ): LiveConnection {
 	return new HubConnectionBuilder()
-		.withUrl(`${apiBaseUrl.replace(/\/+$/, '')}${PARTY_HUB_PATH}`, {
+		.withUrl(partyHubUrl(apiBaseUrl), {
 			accessTokenFactory: () => options.accessToken(),
 			withCredentials: false,
 			httpClient: new SessionAwareHttpClient(() => options.onUnauthorized())

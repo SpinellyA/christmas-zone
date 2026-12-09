@@ -56,7 +56,8 @@ export function fakeFetch(
 			headers: (init?.headers as Record<string, string> | undefined) ?? {},
 			body: bodyOf(init)
 		});
-		const path = new URL(input).pathname;
+		// A relative address ("/api/party", the same-origin site) is read against a made-up origin, as a page would.
+		const path = new URL(input, 'http://same-origin.test').pathname;
 		// A route can be keyed by method too ("PUT /api/songs/1/vote"); that wins over the plain path.
 		const key = [`${init?.method ?? 'GET'} ${path}`, path].find((candidate) => candidate in routes);
 		if (key === undefined) {
