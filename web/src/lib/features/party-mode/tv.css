@@ -1,0 +1,159 @@
+/* Party Mode text, shared by the TV panels. Everything is in em, so it scales from the TV's one root size
+   (see .tv in the /party page). Headlines lead; the supporting line sits under them on a hairline leader,
+   in sentence case, even across the room. */
+.tv-headline {
+	margin: 0;
+	max-width: 15ch;
+	font-family: var(--tcz-font-display);
+	font-size: 4.4em;
+	font-weight: 800;
+	line-height: 0.95;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+
+/* What's on right now: the one sodium headline on the wall, with its light on the first line. */
+.tv-headline--now {
+	color: var(--tcz-sodium);
+}
+
+.tv-live-light {
+	display: inline-block;
+	width: 0.28em;
+	height: 0.28em;
+	margin-right: 0.3em;
+	border-radius: 50%;
+	background: var(--tcz-sodium);
+	vertical-align: 0.14em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.tv-live-light {
+		animation: tv-live-flicker 2.8s steps(1, end) infinite;
+	}
+}
+
+@keyframes tv-live-flicker {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	74% {
+		opacity: 0.3;
+	}
+	78% {
+		opacity: 1;
+	}
+}
+
+.tv-signpost {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	margin: 0.8em 0 0;
+	font-size: 1.1em;
+	color: var(--tcz-text-soft);
+}
+
+.tv-signpost::before {
+	content: '';
+	width: 1.6em;
+	height: 1px;
+	flex: none;
+	background: var(--tcz-slate-bright);
+}
+
+.tv-sub {
+	margin: 0.7em 0 0;
+	max-width: 40ch;
+	font-size: 1.35em;
+	line-height: 1.4;
+	color: var(--tcz-text-soft);
+	text-wrap: pretty;
+}
+
+/* "Up next": a line under a hairline, with its light ring and the time in measured figures. */
+.tv-next {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4em 0.8em;
+	margin: 1.2em 0 0;
+	padding-top: 0.8em;
+	border-top: 1px solid var(--tcz-edge);
+	font-size: 1.6em;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+
+/* The time is measured, so it's set smaller and softer than the title it introduces: one mono unit, never split. */
+.tv-next-time {
+	font-size: 0.7em;
+	font-weight: 500;
+	white-space: nowrap;
+	color: var(--tcz-text-soft);
+}
+
+/* A hairline between the time and the title, so the two never run together. */
+.tv-next-title {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.5em;
+}
+
+.tv-next-title::before {
+	content: '';
+	align-self: center;
+	width: 0.8em;
+	height: 1px;
+	background: var(--tcz-slate-bright);
+}
+
+.tv-badge-row {
+	display: flex;
+	align-items: center;
+	gap: 1em;
+	margin: 0 0 0.9em;
+}
+
+/* Badges are sized in rem; on the TV they scale with the root instead. */
+.tv .tv-badge-row .badge {
+	gap: 0.5em;
+	font-size: 0.95em;
+}
+
+.tv .tv-badge-row .badge-light {
+	width: 0.5em;
+	height: 0.5em;
+}
+
+.tv .tv-next .badge {
+	gap: 0.45em;
+	font-size: 0.6em;
+}
+
+.tv .tv-next .badge-light {
+	width: 0.55em;
+	height: 0.55em;
+}
+
+.tv-meta {
+	font-family: var(--tcz-font-data);
+	font-size: 0.95em;
+	color: var(--tcz-text-faint);
+}
+
+/* The TCZ House label in the TV's city band, scaled to be read from the sofa. */
+.tv .tv-city .house-name {
+	font-size: 0.85em;
+}
+
+.tv .tv-city .house-detail {
+	font-size: 0.7em;
+}
+
+@media (max-width: 900px) {
+	.tv-headline {
+		font-size: 2.6em;
+	}
+}

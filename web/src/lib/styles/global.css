@@ -1,0 +1,431 @@
+/* =========================================================================
+   TheChristmasZone: global styles.
+   The night sky over Cebu City, seen from the hills of Busay: flat black, city-white type,
+   one warm sodium light. Lines are hairlines; light is dots. Nothing glows, blurs or falls.
+   Component-specific styles live in each component's <style> block.
+   ========================================================================= */
+
+/* ---- 1. Design tokens -------------------------------------------------- */
+:root {
+	/* The sky and the light in it. */
+	--tcz-sky: #000000;
+	--tcz-city: #eef3ff;
+	--tcz-sodium: #ffb347;
+	--tcz-led: #dfe7ff;
+	--tcz-dim-blue: #6f86bd;
+	--tcz-slate: #3b4252;
+	--tcz-slate-bright: #5d6679;
+
+	/* Type on the sky. */
+	--tcz-text: var(--tcz-city);
+	--tcz-text-soft: rgba(238, 243, 255, 0.74);
+	--tcz-text-faint: rgba(238, 243, 255, 0.56);
+
+	/* Hairlines: the horizon colour, and a brighter one for hover. */
+	--tcz-edge: var(--tcz-slate);
+	--tcz-edge-bright: var(--tcz-slate-bright);
+
+	/* A light that is off: there, but dark. */
+	--tcz-light-off: rgba(93, 102, 121, 0.6);
+	/* A city light that is off: barely there, so how much of the city is lit reads at a glance. */
+	--tcz-light-dark: rgba(93, 102, 121, 0.2);
+
+	/* 'TCZ Middle Dot' only covers "·" (see +layout.svelte): Overpass's own middle dot has no width. */
+	--tcz-font-display: 'TCZ Middle Dot', 'Overpass Variable', 'Overpass', system-ui, sans-serif;
+	--tcz-font-body: 'TCZ Middle Dot', 'Overpass Variable', 'Overpass', system-ui, sans-serif;
+	/* Measurements only: times, the countdown, scores, player numbers. */
+	--tcz-font-data: 'Overpass Mono Variable', 'Overpass Mono', ui-monospace, monospace;
+
+	--tcz-radius-small: 2px;
+	--tcz-radius-control: 3px;
+	--tcz-radius: 4px;
+	--tcz-radius-pill: 999px;
+
+	--tcz-gutter: 16px;
+	--tcz-gutter-wide: 48px;
+	--tcz-chapter: clamp(72px, 12vw, 144px);
+	--tcz-top-bar: 64px;
+	--tcz-bottom-bar: 60px;
+	--tcz-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+	color-scheme: dark;
+}
+
+/* ---- 2. Base ------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background-color: var(--tcz-sky);
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--tcz-top-bar) + 16px);
+	scrollbar-color: var(--tcz-slate) var(--tcz-sky);
+	scrollbar-width: thin;
+}
+
+/* Phones: whatever gets scrolled to (a focused field, a jump link's target) stops above the bottom tab bar. */
+@media (max-width: 959px) {
+	html {
+		scroll-padding-bottom: calc(var(--tcz-bottom-bar) + 16px);
+	}
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	/* Flat black, like the sky over the city. No gradient, no grain. */
+	background: var(--tcz-sky);
+	color: var(--tcz-text);
+	font-family: var(--tcz-font-body);
+	font-size: 1rem;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	caret-color: var(--tcz-sodium);
+	overflow-x: clip;
+}
+
+::selection {
+	background: var(--tcz-city);
+	color: var(--tcz-sky);
+}
+
+a {
+	color: var(--tcz-text);
+	text-decoration-color: var(--tcz-slate-bright);
+	text-underline-offset: 0.24em;
+	text-decoration-thickness: 1px;
+	transition: text-decoration-color 0.2s;
+}
+
+a:hover {
+	text-decoration-color: currentColor;
+}
+
+h1,
+h2,
+h3,
+.tcz-display {
+	font-family: var(--tcz-font-display);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+/* Headlines break into even lines instead of leaving one word dangling. */
+h1,
+h2,
+h3,
+.landing-lede,
+.page-lede {
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+img,
+svg {
+	display: block;
+	max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--tcz-city);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+/* Page titles get focus after navigation so screen readers announce the new page.
+   That focus is for assistive tech, not a keyboard target, so it doesn't draw a ring. */
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+	outline: none;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.skip-link {
+	position: absolute;
+	left: 12px;
+	top: -60px;
+	z-index: 3000;
+	padding: 10px 16px;
+	border-radius: var(--tcz-radius-control);
+	background: var(--tcz-city);
+	color: var(--tcz-sky);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.skip-link:focus {
+	top: 12px;
+}
+
+/* ---- 3. Text helpers ---------------------------------------------------- */
+/* Numbers that count or tick don't jitter. */
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Times, scores and counts: set like the numbers on a road sign's distance plate. */
+.data {
+	font-family: var(--tcz-font-data);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0;
+}
+
+.muted {
+	color: var(--tcz-text-soft);
+}
+
+.faint {
+	color: var(--tcz-text-faint);
+}
+
+.nickname {
+	font-weight: 400;
+	font-style: italic;
+	color: var(--tcz-text-soft);
+}
+
+/* Sodium for the things that are yours. */
+.is-yours {
+	color: var(--tcz-sodium);
+}
+
+/* ---- 4. Page frames ----------------------------------------------------- */
+/* Inner pages: one calm reading column. */
+.tcz-page {
+	position: relative;
+	z-index: 1;
+	max-width: 1040px;
+	margin: 0 auto;
+	padding: 28px var(--tcz-gutter) calc(var(--tcz-bottom-bar) + 48px);
+}
+
+@media (min-width: 960px) {
+	.tcz-page {
+		padding: 56px var(--tcz-gutter-wide) 96px;
+	}
+}
+
+/* The landing page: full-bleed sections, each with its own centred column. */
+.landing-wrap {
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: 0 var(--tcz-gutter);
+}
+
+@media (min-width: 960px) {
+	.landing-wrap {
+		padding: 0 var(--tcz-gutter-wide);
+	}
+}
+
+.landing-section {
+	padding: var(--tcz-chapter) 0;
+}
+
+/* The 3D city's band on the landing page: under the hero's sky in the first view, then pinned under the top bar. */
+:root {
+	--tcz-city-stage: clamp(320px, 56svh, 640px);
+}
+
+@media (max-width: 759px) {
+	:root {
+		--tcz-city-stage: clamp(250px, 36svh, 340px);
+	}
+}
+
+.landing-title {
+	margin: 0;
+	font-size: clamp(2.6rem, 9vw, 5rem);
+	font-weight: 800;
+	line-height: 0.95;
+	letter-spacing: -0.03em;
+}
+
+.landing-lede {
+	margin: 18px 0 0;
+	max-width: 40ch;
+	font-size: clamp(1.05rem, 3vw, 1.25rem);
+	line-height: 1.55;
+	color: var(--tcz-text-soft);
+}
+
+/* ---- 5. Editorial building blocks ---------------------------------------- */
+.chapter {
+	margin-top: var(--tcz-chapter);
+}
+
+.chapter-title {
+	margin: 0 0 clamp(18px, 3vw, 28px);
+	font-size: clamp(2rem, 6.4vw, 3rem);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.025em;
+}
+
+.chapter-lede {
+	margin: -6px 0 clamp(20px, 3vw, 28px);
+	max-width: 52ch;
+	line-height: 1.55;
+	color: var(--tcz-text-soft);
+}
+
+/* Phones: title above the content. From 900px: the title stays in a left column as the content scrolls by. */
+@media (min-width: 900px) {
+	.chapter--split {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+		gap: 56px;
+		align-items: start;
+	}
+
+	.chapter--split > .chapter-title {
+		position: sticky;
+		top: calc(var(--tcz-top-bar) + 32px);
+	}
+}
+
+/* A list with one slate hairline between rows. Nothing boxed. */
+.hairline-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hairline-list > li + li {
+	border-top: 1px solid var(--tcz-edge);
+}
+
+.row-title {
+	display: block;
+	font-family: var(--tcz-font-display);
+	font-size: clamp(1.25rem, 3.8vw, 1.6rem);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+	color: var(--tcz-text);
+}
+
+.row-meta {
+	display: block;
+	margin-top: 4px;
+	font-size: 0.95rem;
+	line-height: 1.5;
+	color: var(--tcz-text-soft);
+}
+
+/* Key facts in a row, each under a hairline. */
+.credits {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 22px 28px;
+	margin: 0;
+	padding-top: 22px;
+	border-top: 1px solid var(--tcz-edge);
+}
+
+@media (min-width: 760px) {
+	.credits {
+		grid-template-columns: repeat(var(--credit-columns, 3), minmax(0, 1fr));
+		gap: 28px 48px;
+	}
+}
+
+.credits dt {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--tcz-text-faint);
+}
+
+.credits dd {
+	margin: 4px 0 0;
+	font-size: clamp(1.15rem, 3.4vw, 1.4rem);
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--tcz-text);
+}
+
+/* A big quiet sentence for empty and waiting states. */
+.empty-line {
+	margin: 0;
+	max-width: 30ch;
+	font-size: clamp(1.4rem, 4.4vw, 2rem);
+	font-weight: 500;
+	line-height: 1.25;
+	color: var(--tcz-text-soft);
+}
+
+/* Prototype-only controls at the foot of a page: small, faint, set apart by a dashed hairline. */
+.demo-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	margin-top: clamp(64px, 10vw, 112px);
+	padding-top: 18px;
+	border-top: 1px dashed var(--tcz-edge);
+	font-size: 0.85rem;
+	color: var(--tcz-text-faint);
+}
+
+/* ---- 6. Links with an arrow -------------------------------------------- */
+.link-row {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 700;
+	color: var(--tcz-text);
+	text-decoration: underline;
+	text-decoration-color: var(--tcz-slate-bright);
+	text-underline-offset: 6px;
+}
+
+.link-row:hover {
+	text-decoration-color: var(--tcz-city);
+}
+
+.link-row .icon {
+	transition: transform 0.3s var(--tcz-ease);
+}
+
+.link-row:hover .icon:last-child {
+	transform: translateX(3px);
+}
+
+/* ---- 7. Reduced motion -------------------------------------------------- */
+/* Components handle this too; this is the safety net. Flickers and switch-ons stop. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.001ms !important;
+		animation-delay: 0s !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.001ms !important;
+		scroll-behavior: auto !important;
+	}
+}

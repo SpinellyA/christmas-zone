@@ -1,0 +1,23 @@
+﻿# Local PostgreSQL for development. Start it with `docker compose up -d` from this folder.
+# The password is a local-only dev password; it matches appsettings.Development.json.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: tcz-postgres
+    environment:
+      POSTGRES_DB: thechristmaszone
+      POSTGRES_USER: tcz
+      POSTGRES_PASSWORD: tcz-local-dev
+    ports:
+      # Host port 5433, because a PostgreSQL installed on this machine already uses 5432.
+      - "5433:5432"
+    volumes:
+      - tcz-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tcz -d thechristmaszone"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  tcz-postgres-data:

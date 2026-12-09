@@ -1,0 +1,105 @@
+/* Dropdown menus (the desktop "More" menu and the Demo menu). They render in a portal at the end of
+   <body>, outside any component, so their styles live here rather than in a component's <style>.
+   Flat black with a slate hairline: the menu is a patch of sky, not a pane of glass. */
+.tcz-menu {
+	z-index: 1500;
+	min-width: 250px;
+	max-height: min(80vh, var(--bits-dropdown-menu-content-available-height, 80vh));
+	overflow-y: auto;
+	padding: 6px;
+	border: 1px solid var(--tcz-edge);
+	border-radius: var(--tcz-radius);
+	background: var(--tcz-sky);
+	color: var(--tcz-text);
+	font-family: var(--tcz-font-body);
+	transform-origin: var(--bits-dropdown-menu-content-transform-origin, top right);
+	animation: tcz-menu-in 0.18s var(--tcz-ease);
+}
+
+@keyframes tcz-menu-in {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+.tcz-menu-heading {
+	margin: 10px 10px 4px;
+	font-size: 0.82rem;
+	font-weight: 600;
+	color: var(--tcz-text-faint);
+}
+
+.tcz-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 40px;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: var(--tcz-radius-small);
+	background: none;
+	color: var(--tcz-text);
+	font-size: 0.95rem;
+	font-weight: 600;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+	outline: none;
+}
+
+.tcz-menu-item .icon {
+	flex: none;
+	color: var(--tcz-text-soft);
+}
+
+.tcz-menu-item[data-highlighted] {
+	background: rgba(238, 243, 255, 0.08);
+}
+
+.tcz-menu-item:focus-visible {
+	outline: 2px solid var(--tcz-city);
+	outline-offset: -2px;
+}
+
+.tcz-menu-option {
+	display: grid;
+	gap: 1px;
+}
+
+.tcz-menu-option-detail {
+	font-family: var(--tcz-font-data);
+	font-size: 0.76rem;
+	font-weight: 400;
+	color: var(--tcz-text-faint);
+}
+
+/* The radio for "Pretend it's...": a light that is off (a dim ring) or on (a lit dot). */
+.tcz-menu-radio {
+	display: grid;
+	place-items: center;
+	width: 14px;
+	height: 14px;
+	flex: none;
+	border: 1px solid var(--tcz-slate-bright);
+	border-radius: 50%;
+}
+
+.tcz-menu-radio--checked {
+	border-color: var(--tcz-city);
+}
+
+.tcz-menu-radio--checked::after {
+	content: '';
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--tcz-city);
+}
+
+.tcz-menu-separator {
+	height: 1px;
+	margin: 6px 4px;
+	background: var(--tcz-edge);
+}

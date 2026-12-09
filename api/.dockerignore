@@ -1,0 +1,17 @@
+# Only TheChristmasZone.Api/ goes into the image. Keep build output, tests and local settings out.
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/TestResults/
+TheChristmasZone.Api.Tests/
+.git
+.gitignore
+compose.yaml
+README.md
+Dockerfile
+.dockerignore
+
+# Local-only settings: the image is for production, where everything comes from environment variables.
+**/appsettings.Development.json
+**/Properties/launchSettings.json

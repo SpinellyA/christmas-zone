@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T00:00:00+08:00",
+  "title": "Design System: TheChristmasZone",
+  "extensions": {
+    "colorMeta": {
+      "sky": { "role": "neutral", "displayName": "Sky", "canonical": "#000000", "tonalRamp": ["#000000", "#0b0c0f", "#16181d", "#23262e", "#3a3e48", "#5c616d", "#9a9fab", "#e6e8ec"] },
+      "city-white": { "role": "primary", "displayName": "City White", "canonical": "#eef3ff", "tonalRamp": ["#1a1f2b", "#2e3546", "#475166", "#65718b", "#8793ad", "#aeb8cf", "#d3dbef", "#eef3ff"] },
+      "sodium": { "role": "secondary", "displayName": "Sodium Amber", "canonical": "#ffb347", "tonalRamp": ["#3d2200", "#5e3700", "#824f05", "#a86a12", "#d18a24", "#ffb347", "#ffcf8a", "#ffebcc"] },
+      "led-white": { "role": "tertiary", "displayName": "LED White", "canonical": "#dfe7ff", "tonalRamp": ["#191f30", "#2c3550", "#444f72", "#626e94", "#8590b6", "#aab4d6", "#dfe7ff", "#f3f6ff"] },
+      "dim-blue": { "role": "tertiary", "displayName": "Dim Blue", "canonical": "#6f86bd", "tonalRamp": ["#141c30", "#21304f", "#33476f", "#4a6196", "#6f86bd", "#93a6d0", "#bbc8e3", "#e3e9f5"] },
+      "slate": { "role": "neutral", "displayName": "Slate Horizon", "canonical": "#3b4252", "tonalRamp": ["#111318", "#1c2028", "#282d39", "#3b4252", "#4c5468", "#5d6679", "#8d94a3", "#d0d3da"] },
+      "slate-bright": { "role": "neutral", "displayName": "Bright Slate", "canonical": "#5d6679", "tonalRamp": ["#15171c", "#232730", "#363b47", "#4a5161", "#5d6679", "#7c8496", "#a9afbc", "#dde0e6"] },
+      "plate-hover": { "role": "neutral", "displayName": "Plate Hover", "canonical": "#ffffff" },
+      "text-soft": { "role": "neutral", "displayName": "Soft Text", "canonical": "rgba(238, 243, 255, 0.74)" },
+      "text-faint": { "role": "neutral", "displayName": "Faint Text", "canonical": "rgba(238, 243, 255, 0.56)" },
+      "light-off": { "role": "neutral", "displayName": "Light Off", "canonical": "rgba(93, 102, 121, 0.6)" },
+      "light-dark": { "role": "neutral", "displayName": "Light Dark", "canonical": "rgba(93, 102, 121, 0.2)" }
+    },
+    "typographyMeta": {
+      "hero": { "displayName": "Hero", "purpose": "The party name on the landing page only; three stacked words on phones, one line from 760px at min(9.4vw, 8.6rem)." },
+      "display": { "displayName": "Display", "purpose": "The title every inner page opens with; also landing section titles and the player-card name." },
+      "headline": { "displayName": "Headline", "purpose": "Chapter titles inside a page; sticky in a left 4/12 column from 900px." },
+      "title": { "displayName": "Title", "purpose": "The headline of a list row: names, schedule items." },
+      "lede": { "displayName": "Lede", "purpose": "The intro under a title, in soft text, 40-52ch." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs, with text-wrap: pretty." },
+      "label": { "displayName": "Label", "purpose": "Badges, buttons, chips, field labels and nav (0.82-0.95rem, 700). Always sentence case." },
+      "caption": { "displayName": "Caption", "purpose": "Credit terms, menu headings, countdown units, card header and footer, in faint text." },
+      "data": { "displayName": "Data (Overpass Mono)", "purpose": "Measurements only: times, the countdown, scores, ranks, player numbers, prices. Tabular figures. 6em on the TV countdown." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-settle", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Default easing (--tcz-ease) for state transitions, marker brightening and floating-layer entrances." },
+      { "name": "state-change", "value": "0.2s var(--tcz-ease)", "purpose": "Colour, border and underline changes on hover and selection." },
+      { "name": "marker-brighten", "value": "0.35s var(--tcz-ease)", "purpose": "Friend markers and person-light cores growing on hover or highlight." },
+      { "name": "switch-on", "value": "0.7s steps(1, end), delayed by rank across a 5s sweep (1.1s for sodium)", "purpose": "City lights striking on: dark, lit, dark, steady." },
+      { "name": "flicker", "value": "2-6s linear infinite, irregular opacity dips", "purpose": "A few field lights twinkling slowly." },
+      { "name": "live-flicker", "value": "2.8s steps(1, end) infinite", "purpose": "The Live badge's sodium light." },
+      { "name": "digit-on", "value": "0.36s steps(1, end)", "purpose": "A countdown digit flickering on when it changes; no slide." },
+      { "name": "house-beacon", "value": "3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite", "purpose": "A sodium hairline ring opening out from the TCZ House while the party is live." },
+      { "name": "house-hum", "value": "5.4s linear infinite", "purpose": "The waiting house light's slight breath." },
+      { "name": "windows-on", "value": "1.2s steps(1, end), staggered 0.25s", "purpose": "Podium buildings lighting floor by floor." },
+      { "name": "layer-settle", "value": "0.18-0.3s var(--tcz-ease), translateY 4-32px from below/above with opacity", "purpose": "Menus (4px, 0.18s), toasts (8px, 0.3s) and the More sheet (32px, 0.3s) arriving." }
+    ],
+    "breakpoints": [
+      { "name": "city-detail", "value": "640px" },
+      { "name": "hero-one-line", "value": "760px" },
+      { "name": "chapter-split", "value": "900px" },
+      { "name": "desktop-nav", "value": "960px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A solid city-white road-sign plate; the one main action in a section.",
+      "html": "<button class=\"ds-btn-primary\"><span>I'm on the guest list</span><svg class=\"ds-btn-end\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: var(--tcz-radius-control, 3px); background: var(--tcz-city, #eef3ff); color: var(--tcz-sky, #000000); font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); font-size: 0.95rem; font-weight: 700; line-height: 1; cursor: pointer; transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary > span { padding-top: 0.12em; } .ds-btn-end { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #ffffff; } .ds-btn-primary:hover .ds-btn-end { transform: translateX(3px); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--tcz-city, #eef3ff); outline-offset: 3px; }"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "A city-white hairline frame for the secondary action; fills on hover.",
+      "html": "<button class=\"ds-btn-outlined\"><span>Open in Maps</span></button>",
+      "css": ".ds-btn-outlined { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--tcz-city, #eef3ff); border-radius: var(--tcz-radius-control, 3px); background: transparent; color: var(--tcz-city, #eef3ff); font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); font-size: 0.95rem; font-weight: 700; line-height: 1; cursor: pointer; transition: background-color 0.2s, color 0.2s; } .ds-btn-outlined > span { padding-top: 0.12em; } .ds-btn-outlined:hover { background: var(--tcz-city, #eef3ff); color: var(--tcz-sky, #000000); } .ds-btn-outlined:active { transform: translateY(1px); } .ds-btn-outlined:focus-visible { outline: 2px solid var(--tcz-city, #eef3ff); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "An underlined word (Sign out, Meet the crew); the underline brightens on hover.",
+      "html": "<button class=\"ds-btn-text\">Meet the crew</button>",
+      "css": ".ds-btn-text { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--tcz-city, #eef3ff); font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); font-size: 0.95rem; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--tcz-slate-bright, #5d6679); text-underline-offset: 6px; cursor: pointer; transition: text-decoration-color 0.2s; } .ds-btn-text:hover { text-decoration-color: var(--tcz-city, #eef3ff); } .ds-btn-text:focus-visible { outline: 2px solid var(--tcz-city, #eef3ff); outline-offset: 3px; border-radius: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "A slate hairline frame straight on the sky, label above, hint below; city-white when focused.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-dish\">Your dish<span class=\"ds-field-optional\"> (optional)</span></label><input id=\"ds-dish\" class=\"ds-field-box\" type=\"text\" placeholder=\"Lechon belly\"><p class=\"ds-field-hint\">Everyone sees this on the potluck list.</p></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); } .ds-field-label { font-size: 0.88rem; font-weight: 700; color: rgba(238, 243, 255, 0.74); } .ds-field-optional { font-weight: 400; color: rgba(238, 243, 255, 0.56); } .ds-field-box { width: 100%; min-height: 46px; padding: 11px 14px 9px; border: 1px solid var(--tcz-slate-bright, #5d6679); border-radius: var(--tcz-radius-control, 3px); background: var(--tcz-sky, #000000); color: var(--tcz-city, #eef3ff); font: inherit; font-size: 16px; line-height: 1.4; transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-field-box::placeholder { color: rgba(238, 243, 255, 0.56); opacity: 1; } .ds-field-box:hover { border-color: rgba(238, 243, 255, 0.74); } .ds-field-box:focus { border-color: var(--tcz-city, #eef3ff); } .ds-field-box:focus-visible { outline: 2px solid var(--tcz-city, #eef3ff); outline-offset: 3px; } .ds-field-hint { margin: 0; font-size: 0.85rem; color: rgba(238, 243, 255, 0.56); }"
+    },
+    {
+      "name": "Light Chips",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "Exactly-one filters on native radios: each option is a light; the chosen one is switched on.",
+      "html": "<fieldset class=\"ds-chips\"><label class=\"ds-chip ds-chip--selected\"><input type=\"radio\" name=\"ds-who\" checked><span class=\"ds-chip-light\"></span>Everyone</label><label class=\"ds-chip\"><input type=\"radio\" name=\"ds-who\"><span class=\"ds-chip-light\"></span>Crew</label></fieldset>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; border: 0; font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); } .ds-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; } .ds-chip { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; color: rgba(238, 243, 255, 0.74); font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: color 0.2s; } .ds-chip-light { width: 9px; height: 9px; border: 1px solid var(--tcz-slate-bright, #5d6679); border-radius: 50%; transition: background-color 0.2s, border-color 0.2s; } .ds-chip:hover { color: var(--tcz-city, #eef3ff); } .ds-chip:hover .ds-chip-light { border-color: var(--tcz-city, #eef3ff); } .ds-chip--selected { color: var(--tcz-city, #eef3ff); } .ds-chip--selected .ds-chip-light { border-color: var(--tcz-city, #eef3ff); background: var(--tcz-city, #eef3ff); } .ds-chip:has(input:focus-visible) { outline: 2px solid var(--tcz-city, #eef3ff); outline-offset: 4px; border-radius: 2px; }"
+    },
+    {
+      "name": "State Badges",
+      "kind": "chip",
+      "refersTo": "badge-live",
+      "description": "A light and a word: now (lit sodium), live (flickering sodium), next (hollow ring), done (dark), tbc (dashed ring), default (LED). Breaking is the only plate.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-badge--now\"><span class=\"ds-badge-light\"></span>Now</span><span class=\"ds-badge ds-badge--live\"><span class=\"ds-badge-light\"></span>Live</span><span class=\"ds-badge ds-badge--next\"><span class=\"ds-badge-light\"></span>Up next</span><span class=\"ds-badge ds-badge--done\"><span class=\"ds-badge-light\"></span>Done</span><span class=\"ds-badge ds-badge--tbc\"><span class=\"ds-badge-light\"></span>To be confirmed</span><span class=\"ds-badge\"><span class=\"ds-badge-light\"></span>Host</span><span class=\"ds-badge ds-badge--breaking\">Breaking</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 10px 18px; } .ds-badge { display: inline-flex; align-items: center; gap: 7px; font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); font-size: 0.82rem; font-weight: 700; line-height: 1.4; white-space: nowrap; color: rgba(238, 243, 255, 0.74); } .ds-badge-light { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--tcz-led, #dfe7ff); } .ds-badge--now, .ds-badge--live { color: var(--tcz-sodium, #ffb347); } .ds-badge--now .ds-badge-light, .ds-badge--live .ds-badge-light { background: var(--tcz-sodium, #ffb347); } .ds-badge--live .ds-badge-light { animation: ds-live-flicker 2.8s steps(1, end) infinite; } .ds-badge--next { color: var(--tcz-city, #eef3ff); } .ds-badge--next .ds-badge-light { background: none; border: 1px solid var(--tcz-city, #eef3ff); } .ds-badge--done { color: rgba(238, 243, 255, 0.56); } .ds-badge--done .ds-badge-light { background: rgba(93, 102, 121, 0.6); } .ds-badge--tbc .ds-badge-light { background: none; border: 1px dashed rgba(238, 243, 255, 0.74); } .ds-badge--breaking { padding: 3px 8px 1px; border-radius: 2px; background: var(--tcz-city, #eef3ff); color: var(--tcz-sky, #000000); } @keyframes ds-live-flicker { 0%, 70%, 100% { opacity: 1; } 74% { opacity: 0.3; } 78% { opacity: 1; } 84% { opacity: 0.5; } 88% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { .ds-badge--live .ds-badge-light { animation: none; } }"
+    },
+    {
+      "name": "Hairline List Row",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "The default container: unboxed rows split by one slate hairline; mono number, title-scale name, soft meta. The viewer's row is sodium.",
+      "html": "<ul class=\"ds-list\"><li><a class=\"ds-row\" href=\"#\"><span class=\"ds-row-num\">01</span><span><span class=\"ds-row-title\">Andi <em>The Host</em></span><span class=\"ds-row-meta\">Opened their home for the night.</span></span></a></li><li><a class=\"ds-row ds-row--yours\" href=\"#\"><span class=\"ds-row-num\">06</span><span><span class=\"ds-row-title\">Mika <em>Santa's Clerk</em></span><span class=\"ds-row-meta\">Runs the Secret Santa draw. That's you.</span></span></a></li></ul>",
+      "css": ".ds-list { margin: 0; padding: 0; list-style: none; font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); } .ds-list > li + li { border-top: 1px solid var(--tcz-slate, #3b4252); } .ds-row { display: grid; grid-template-columns: 2.6ch 1fr; gap: 18px; align-items: baseline; padding: 18px 0; color: var(--tcz-city, #eef3ff); text-decoration: none; } .ds-row-num { font-family: var(--tcz-font-data, 'Overpass Mono Variable', 'Overpass Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-size: 0.85rem; color: rgba(238, 243, 255, 0.56); } .ds-row-title { display: block; font-size: 1.6rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; } .ds-row-title em { margin-left: 6px; font-size: 0.7em; font-weight: 400; color: rgba(238, 243, 255, 0.74); } .ds-row-meta { display: block; margin-top: 4px; font-size: 0.95rem; line-height: 1.5; color: rgba(238, 243, 255, 0.74); } .ds-row:hover .ds-row-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } .ds-row:focus-visible { outline: 2px solid var(--tcz-city, #eef3ff); outline-offset: 3px; border-radius: 2px; } .ds-row--yours .ds-row-title, .ds-row--yours .ds-row-num { color: var(--tcz-sodium, #ffb347); }"
+    },
+    {
+      "name": "Person Light",
+      "kind": "custom",
+      "refersTo": "person-light",
+      "description": "How a person appears until real photos arrive: their own light in the city, name always beside it. The viewer's light is sodium.",
+      "html": "<div class=\"ds-people\"><span class=\"ds-person\"><svg class=\"ds-person-light\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle class=\"ds-pl-ring\" cx=\"50\" cy=\"50\" r=\"47\"/><circle class=\"ds-pl-led\" cx=\"28\" cy=\"34\" r=\"3\"/><circle class=\"ds-pl-blue\" cx=\"70\" cy=\"66\" r=\"2.5\"/><circle class=\"ds-pl-sodium\" cx=\"66\" cy=\"30\" r=\"2.2\"/><circle class=\"ds-pl-core\" cx=\"50\" cy=\"50\" r=\"9\"/></svg>Andi</span><span class=\"ds-person ds-person--yours\"><svg class=\"ds-person-light\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle class=\"ds-pl-ring\" cx=\"50\" cy=\"50\" r=\"47\"/><circle class=\"ds-pl-led\" cx=\"34\" cy=\"70\" r=\"2.6\"/><circle class=\"ds-pl-sodium\" cx=\"72\" cy=\"40\" r=\"2.4\"/><circle class=\"ds-pl-core\" cx=\"50\" cy=\"50\" r=\"9\"/></svg>Mika</span></div>",
+      "css": ".ds-people { display: flex; gap: 28px; font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); } .ds-person { display: inline-flex; align-items: center; gap: 12px; font-weight: 700; color: var(--tcz-city, #eef3ff); } .ds-person-light { width: 44px; height: 44px; overflow: visible; } .ds-pl-ring { fill: none; stroke: var(--tcz-slate, #3b4252); stroke-width: 1; vector-effect: non-scaling-stroke; } .ds-pl-led { fill: var(--tcz-led, #dfe7ff); opacity: 0.75; } .ds-pl-blue { fill: var(--tcz-dim-blue, #6f86bd); opacity: 0.75; } .ds-pl-sodium { fill: var(--tcz-sodium, #ffb347); opacity: 0.6; } .ds-pl-core { fill: var(--tcz-city, #eef3ff); transform-box: fill-box; transform-origin: center; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); } .ds-person:hover .ds-pl-core { transform: scale(1.5); } .ds-person--yours { color: var(--tcz-sodium, #ffb347); } .ds-person--yours .ds-pl-ring { stroke: var(--tcz-sodium, #ffb347); } .ds-person--yours .ds-pl-core { fill: var(--tcz-sodium, #ffb347); }"
+    },
+    {
+      "name": "TCZ House Marker",
+      "kind": "custom",
+      "description": "The one sodium light that matters, in a patch of city: two hairline rings and a hairline leader up to its label on black, time in mono.",
+      "html": "<div class=\"ds-field-patch\"><span class=\"ds-dot\" style=\"left:12%;top:70%\"></span><span class=\"ds-dot ds-dot--led\" style=\"left:30%;top:82%\"></span><span class=\"ds-dot\" style=\"left:52%;top:76%\"></span><span class=\"ds-dot ds-dot--blue\" style=\"left:72%;top:88%\"></span><span class=\"ds-dot ds-dot--off\" style=\"left:84%;top:72%\"></span><div class=\"ds-house\" style=\"left:40%;top:80%\"><span class=\"ds-house-ring ds-house-ring--outer\"></span><span class=\"ds-house-ring ds-house-ring--inner\"></span><span class=\"ds-house-light\"></span><span class=\"ds-house-leader\"></span><span class=\"ds-house-tag\"><span class=\"ds-house-name\">The TCZ House</span><span class=\"ds-house-detail\">Busay, doors<span class=\"ds-house-time\">7:00 PM</span></span></span></div></div>",
+      "css": ".ds-field-patch { position: relative; width: 100%; height: 180px; background: var(--tcz-sky, #000000); border-top: 1px solid var(--tcz-slate, #3b4252); font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); } .ds-dot { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--tcz-sodium, #ffb347); } .ds-dot--led { background: var(--tcz-led, #dfe7ff); } .ds-dot--blue { background: var(--tcz-dim-blue, #6f86bd); } .ds-dot--off { background: rgba(93, 102, 121, 0.2); } .ds-house { position: absolute; width: 0; height: 0; } .ds-house-light, .ds-house-ring { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); } .ds-house-light { width: 9px; height: 9px; background: var(--tcz-sodium, #ffb347); animation: ds-house-hum 5.4s linear 2s infinite; } .ds-house-ring { border: 1px solid var(--tcz-sodium, #ffb347); } .ds-house-ring--inner { width: 22px; height: 22px; opacity: 0.55; } .ds-house-ring--outer { width: 40px; height: 40px; opacity: 0.22; } .ds-house-leader { position: absolute; left: -0.5px; bottom: 14px; width: 1px; height: 64px; background: var(--tcz-slate-bright, #5d6679); } .ds-house-tag { position: absolute; left: -0.5px; bottom: 78px; display: grid; gap: 3px; padding: 4px 10px 4px 11px; border-left: 1px solid var(--tcz-slate-bright, #5d6679); background: var(--tcz-sky, #000000); white-space: nowrap; } .ds-house-name { font-size: 0.95rem; font-weight: 700; line-height: 1.1; color: var(--tcz-city, #eef3ff); } .ds-house-detail { font-size: 0.82rem; font-weight: 600; line-height: 1.2; color: var(--tcz-sodium, #ffb347); } .ds-house-time { margin-left: 0.5em; font-family: var(--tcz-font-data, 'Overpass Mono Variable', 'Overpass Mono', ui-monospace, monospace); font-weight: 500; font-variant-numeric: tabular-nums; } @keyframes ds-house-hum { 0%, 48%, 56%, 100% { opacity: 1; } 52% { opacity: 0.72; } } @media (prefers-reduced-motion: reduce) { .ds-house-light { animation: none; } }"
+    },
+    {
+      "name": "Night Countdown",
+      "kind": "custom",
+      "description": "Days, hours, minutes and seconds in Overpass Mono tabular figures, split by slate hairlines; the last minute turns sodium.",
+      "html": "<div class=\"ds-countdown\" role=\"timer\" aria-label=\"32 days, 23 hours, 56 minutes, 36 seconds\"><div class=\"ds-cd-unit\"><span class=\"ds-cd-digits\">32</span><span class=\"ds-cd-label\">Days</span></div><div class=\"ds-cd-unit\"><span class=\"ds-cd-digits\">23</span><span class=\"ds-cd-label\">Hours</span></div><div class=\"ds-cd-unit\"><span class=\"ds-cd-digits\">56</span><span class=\"ds-cd-label\">Minutes</span></div><div class=\"ds-cd-unit ds-cd-unit--urgent\"><span class=\"ds-cd-digits\">36</span><span class=\"ds-cd-label\">Seconds</span></div></div>",
+      "css": ".ds-countdown { display: inline-grid; grid-auto-flow: column; font-family: var(--tcz-font-body, 'Overpass Variable', 'Overpass', system-ui, sans-serif); } .ds-cd-unit { display: flex; flex-direction: column; gap: 4px; padding: 0 20px; } .ds-cd-unit:first-child { padding-left: 0; } .ds-cd-unit + .ds-cd-unit { border-left: 1px solid var(--tcz-slate, #3b4252); } .ds-cd-digits { font-family: var(--tcz-font-data, 'Overpass Mono Variable', 'Overpass Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; font-size: 2rem; font-weight: 500; line-height: 1; color: var(--tcz-city, #eef3ff); animation: ds-digit-on 0.36s steps(1, end); } .ds-cd-label { font-size: 0.78rem; font-weight: 600; color: rgba(238, 243, 255, 0.56); } .ds-cd-unit--urgent .ds-cd-digits { color: var(--tcz-sodium, #ffb347); } @keyframes ds-digit-on { 0% { opacity: 0.25; } 30% { opacity: 1; } 55% { opacity: 0.55; } 100% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { .ds-cd-digits { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Busay Overlook",
+    "overview": "Every page is the night sky seen from the TCZ House, up in Busay in the hills above Cebu City. The sky is flat true black. Type and line work are a cool city-white. Wherever the city appears, it is a pointillist field of tiny round lights: sodium street lamps, LED-white windows and the odd dim blue. One of those lights is bigger, amber and labelled on a hairline leader: the TCZ House. How much of the city is switched on follows the countdown. A month out the view is sparse. On the night it is dense, and at 7 PM the house light blazes and the site turns Live.\n\nThe system is flat and quiet. Things are separated by space and 1px hairlines in the horizon's slate. Controls are cut like road-sign plates, with square shoulders, bold short labels and 2–4px corners. The one typeface is Overpass, the open-source Highway Gothic of Philippine road signs. Its mono sibling sets measurements only. People are lights: until real photos arrive, each friend is their own light in the city, a bright point inside a hairline ring with a few neighbouring dots. They never get a face, initials or an avatar shape. Sodium amber is the one warm light, and on the page it means one of four things: the TCZ House, \"yours\", \"live\" or the winner.\n\nThe owner rejected two looks. The first is the category's red-and-green Santa page. The second is the previous winter world: snow, frost, aurora and gradient skies. Cebu doesn't get snow, and the party is at night. Structure never glows or blurs, and nothing drifts or falls. Only lights may carry a tight neon halo. Motion here is lights switching on (a strike, a stutter, then steady) and, in the 3D city, towers rising storey by storey. Floating layers only settle in over a few pixels.",
+    "keyCharacteristics": [
+      "Flat black sky everywhere, with no gradient, grain, haze or texture.",
+      "One typeface family: Overpass at 800 for titles and Overpass Mono for times, scores, counts and the countdown.",
+      "Hairlines (1px slate) instead of boxes, and dots instead of icons for state.",
+      "Sodium amber has four meanings on the page (the TCZ House, yours, live, winner); in the light field it is ordinary street light.",
+      "People drawn as lights in the city.",
+      "Motion is switch-on and flicker with stepped timing; reduced motion shows a still field.",
+      "Dark only (`color-scheme: dark`)."
+    ],
+    "rules": [
+      { "name": "The One Warm Light Rule", "body": "Outside the light field, sodium means the TCZ House, \"yours\", \"live\" or the winner, and nothing else. In the field it is street lighting and carries no meaning.", "section": "colors" },
+      { "name": "The Light-Off Rule", "body": "State is said with a light: lit, a hollow ring, a dashed ring or dark. A switched-off light stays visible at `light-off` or `light-dark` and is never removed, so the shape stays readable.", "section": "colors" },
+      { "name": "The Distance Plate Rule", "body": "Overpass Mono is for measurements only, meaning things you could read off a road sign's distance plate: times, counts, scores, ranks, numbers. Words are never set in mono.", "section": "typography" },
+      { "name": "The Balanced Line Rule", "body": "Headings, ledes and podium names use `text-wrap: balance`, and paragraphs use `pretty`. No word dangles alone.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "No uppercase and no letter-spaced labels anywhere. Supporting lines sit under a title on a short hairline leader, never above it.", "section": "typography" },
+      { "name": "The Flat Sky Rule", "body": "Separate with space and hairlines. A frame means \"this floats\" or \"this is a thing you hold\" (the shareable player card). Lists, sections and forms are never boxed.", "section": "elevation" },
+      { "name": "The Lights-Glow Rule", "body": "Lights may glow; structure never does. In the 3D city, lit lights (windows, street lamps, roof lights, the TCZ House, the lifted tower and the live House ring) carry a tight neon halo: one or two blurred levels at a fraction of the canvas's resolution, added on top of hard-edged dots. Building faces, hairlines, contours, shores and all UI chrome never glow. There is no haze, no fog, and no glow on type or controls. Without a capable GPU the dots stay hard-edged with no glow. In the flat SVG fields, brightness is still shown only by size, a hairline ring or opacity.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep every page on flat `sky` black, with city-white type and 1px slate hairlines.",
+      "Do draw state as a light: lit, hollow ring, dashed ring or switched off (`light-off`).",
+      "Do keep sodium for the TCZ House, \"yours\", \"live\" and the winner whenever it appears outside the light field.",
+      "Do set times, counts, scores, ranks and player numbers in Overpass Mono with tabular figures, and set everything else in Overpass.",
+      "Do show a person as their PersonLight with their name beside it.",
+      "Do put labels inside the light field on a patch of black at the end of a hairline leader.",
+      "Do animate with stepped switch-on and flicker timing, and give every animation a `prefers-reduced-motion` still state."
+    ],
+    "donts": [
+      "Don't use snow, frost, aurora, crystals or any winter-blue world. It doesn't snow in Cebu.",
+      "Don't use gradients, grain, glass, backdrop blur or drop shadows anywhere, or glow on anything but the 3D city's lights.",
+      "Don't make the red-and-green Santa page.",
+      "Don't box lists, sections or forms in cards. The only framed objects are floating layers, fields and the player card.",
+      "Don't add new accent colours. Blue stays the occasional dim light, never an accent.",
+      "Don't use uppercase or letter-spaced labels, or put a line above a title as an eyebrow.",
+      "Don't make anything drift, fall or pan. Lights switch on. Floating layers (menus, toasts, the sheet) only settle in over 4–32px in 0.3s or less."
+    ]
+  }
+}

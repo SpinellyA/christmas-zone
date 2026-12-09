@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TheChristmasZone.Api.Tests/TheChristmasZone.Api.Tests.csproj" />
+  <Project Path="TheChristmasZone.Api/TheChristmasZone.Api.csproj" />
+</Solution>

@@ -1,0 +1,38 @@
+# --- .NET (api/) --------------------------------------------------------------------------------------------------
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+*.trx
+coverage*.xml
+
+# --- Node / SvelteKit (web/) --------------------------------------------------------------------------------------
+node_modules/
+.svelte-kit/
+web/build/
+.output/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# --- Secrets and local settings: never commit these. Example files (.env.example) are fine. ----------------------
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+
+# --- Editors and tools --------------------------------------------------------------------------------------------
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.playwright-mcp/
+# Impeccable's live-editing scratch files. The design docs in .impeccable/ (critiques, surfaces, design.json) stay.
+web/.impeccable/live/
+.impeccable/live/
+
+# --- OS -----------------------------------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
