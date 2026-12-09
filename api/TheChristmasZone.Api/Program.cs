@@ -55,7 +55,7 @@ builder.Services.AddPartyLiveUpdates();
 builder.Services.AddSecretSantaSchedule(builder.Configuration);
 
 // GET /health answers "Healthy" once the API is up (after migrations): the host's health check and the web build use it.
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database"); // a SELECT 1, so pings keep Supabase awake too
 
 // The built web app, served from the same address when its folder is there (the container); see Shared/WebApp.
 builder.Services.AddWebApp();
@@ -96,6 +96,6 @@ app.UseFastEndpoints(config =>
     config.Endpoints.Configurator = endpoint => endpoint.Policies(PartyPolicies.SignedIn);
 });
 app.MapPartyHub();
-app.MapHealthChecks("/health"); // public, and says nothing about the database
+app.MapHealthChecks("/health"); // public; touches the database but only ever answers "Healthy" or "Unhealthy"
 
 app.Run();
