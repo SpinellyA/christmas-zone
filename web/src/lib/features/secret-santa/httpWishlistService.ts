@@ -1,4 +1,5 @@
 import type { ApiClient } from '#lib/shared/http/apiClient.ts';
+import { newId } from '#lib/shared/ids/newId.ts';
 import type { WishlistItem } from './wishlistItem.ts';
 import type { WishlistService } from './wishlistService.ts';
 
@@ -40,6 +41,12 @@ export class HttpWishlistService implements WishlistService {
 			`/api/wishlists/${encodeURIComponent(participantSlug)}`
 		);
 		return dtos.map(wishlistItemFrom);
+	}
+
+	/** The API leaves the ids out (they'd be something to trace), so the list gets throwaway ones. */
+	async getAllAnonymously(): Promise<readonly (readonly WishlistItem[])[]> {
+		const lists = await this.#api.getJson<Omit<WishlistItemDto, 'id'>[][]>('/api/admin/wishlists');
+		return lists.map((list) => list.map((wish) => wishlistItemFrom({ ...wish, id: newId() })));
 	}
 
 	/** The server gives the wish its own id; the page reloads the list afterwards. */

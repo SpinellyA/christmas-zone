@@ -17,6 +17,13 @@ export class InMemoryWishlistService implements WishlistService {
 		return [...this.#listFor(participantSlug)];
 	}
 
+	async getAllAnonymously() {
+		return [...this.#wishlists.values()]
+			.filter((list) => list.length > 0)
+			.map((list) => [...list])
+			.sort(() => Math.random() - 0.5);
+	}
+
 	async add(participantSlug: string, item: WishlistItem) {
 		await this.#refuseWhileLocked();
 		this.#listFor(participantSlug).push(item);

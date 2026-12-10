@@ -20,6 +20,7 @@ public sealed class WriteAccessTests(PartyApiFactory factory)
     /// <summary>Every Host-only route, with the method it answers.</summary>
     public static TheoryData<string, string> HostRoutes => new()
     {
+        { "GET", "/api/admin/wishlists" },
         { "PUT", "/api/admin/party/dates" },
         { "PUT", "/api/admin/party/gift-budget" },
         { "PUT", "/api/admin/info" },

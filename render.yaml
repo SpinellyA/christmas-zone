@@ -14,6 +14,8 @@ services:
     region: singapore              # nearest Render region to Cebu; can't be changed later
     plan: free                     # sleeps after 15 idle minutes (see DEPLOY.md, "Free plan caveats")
     healthCheckPath: /health
+    branch: main
+    autoDeployTrigger: commit       # every push to main deploys by itself
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production

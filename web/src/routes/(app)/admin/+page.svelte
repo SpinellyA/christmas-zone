@@ -104,6 +104,13 @@
 			<SecretSantaTool giftBudget={party.giftBudget} />
 
 			<AdminTool
+				title="Wishlists"
+				help="Read what everyone's hoping for, without seeing whose list is whose."
+			>
+				<a href="/admin/wishlists" class="link-row">Read the wishlists <Icon name="arrow-right" /></a>
+			</AdminTool>
+
+			<AdminTool
 				title="The Tab"
 				help="The potluck's shared bill. Lock it while you collect, and mark who's paid (or been paid back)."
 			>

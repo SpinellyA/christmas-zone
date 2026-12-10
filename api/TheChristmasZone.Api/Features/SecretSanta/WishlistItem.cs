@@ -2,7 +2,7 @@ using TheChristmasZone.Api.Features.Participants;
 
 namespace TheChristmasZone.Api.Features.SecretSanta;
 
-/// <summary>One thing on a friend's wishlist. Private: only their Secret Santa should see it.</summary>
+/// <summary>One thing on a friend's wishlist. Private: their Secret Santa sees it, and the Host sees it without a name.</summary>
 public class WishlistItem
 {
     public Guid Id { get; set; }
