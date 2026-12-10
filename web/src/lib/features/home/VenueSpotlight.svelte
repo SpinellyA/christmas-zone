@@ -1,22 +1,21 @@
-<!-- Where it happens: the real place, up in Busay. Gate, parking and ride details stay on the guests-only Location page. -->
+<!-- Where it happens: the real place, up in Busay. Directions and the house link stay on the guests-only Location page. -->
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import Icon from '#lib/components/icons/Icon.svelte';
+	import LandmarkPhoto from '#lib/features/location/LandmarkPhoto.svelte';
 	import { mapsUrlOf, type VenueBasics } from '#lib/features/location/venue.ts';
 	import type { PartyDetails } from '#lib/features/party/partyDetails.ts';
 	import { time } from '#lib/shared/time/partyTime.ts';
 	import { venueArea } from './heroLines.ts';
-	import OverlookDiagram from './OverlookDiagram.svelte';
 
 	interface Props {
 		venue: VenueBasics;
 		party: PartyDetails;
 		dressCode: string | null;
-		lit: number;
 		isSignedIn: boolean;
 	}
 
-	let { venue, party, dressCode, lit, isSignedIn }: Props = $props();
+	let { venue, party, dressCode, isSignedIn }: Props = $props();
 </script>
 
 <section class="landing-section venue" aria-labelledby="venue-title">
@@ -34,14 +33,14 @@
 				</Button>
 				{#if isSignedIn}
 					<a href="/location" class="link-row">
-						Directions and parking <Icon name="arrow-right" />
+						How to get there <Icon name="arrow-right" />
 					</a>
 				{/if}
 			</div>
 		</div>
 
 		<div class="venue-side">
-			<OverlookDiagram area={venueArea(venue)} {lit} />
+			<LandmarkPhoto />
 			<dl class="venue-facts">
 				<div>
 					<dt>Doors</dt>

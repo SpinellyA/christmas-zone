@@ -1,15 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using TheChristmasZone.Api.Features.Awards;
 using TheChristmasZone.Api.Features.Events;
-using TheChristmasZone.Api.Features.Info;
 using TheChristmasZone.Api.Features.Location;
 using TheChristmasZone.Api.Features.Party;
 
 namespace TheChristmasZone.Api.Data;
 
 /// <summary>
-/// Fills an empty database with the party's details, so the site isn't blank: the party, the venue, the info pages
-/// and FAQ, the first program (events) and the award categories.
+/// Fills an empty database with the party's details, so the site isn't blank: the party, the venue,
+/// the first program (events) and the award categories. The Info page starts empty: the Host writes it in Admin.
 ///
 /// No people: the guest list starts empty. The first Host comes from the settings (see
 /// <c>Features/Admin/HostBootstrap.cs</c>) and everyone else is invited by the Host. So there are no results, news,
@@ -43,8 +42,6 @@ public static class PartySeeder
     {
         db.PartyDetails.Add(PartySeed.Create());
         db.Venues.Add(VenueSeed.Create());
-        db.InfoSections.AddRange(InfoSeed.CreateSections());
-        db.FaqItems.AddRange(InfoSeed.CreateFaq());
 
         var events = EventSeed.Create();
         for (var index = 0; index < events.Count; index++)

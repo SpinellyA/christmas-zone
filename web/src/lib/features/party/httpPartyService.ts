@@ -60,6 +60,14 @@ export class HttpPartyService implements PartyService {
 		return partyDetailsFromDto(dto);
 	}
 
+	async setGiftBudget(giftBudget: string): Promise<PartyDetails> {
+		const dto = await this.#api.sendJson<PartyDetailsDto>('PUT', '/api/admin/party/gift-budget', {
+			giftBudget
+		});
+		this.#changed.raise();
+		return partyDetailsFromDto(dto);
+	}
+
 	receiveRemoteChange(): void {
 		this.#changed.raise();
 	}

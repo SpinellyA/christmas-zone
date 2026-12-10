@@ -267,10 +267,6 @@ namespace TheChristmasZone.Api.Data.Migrations
                     b.Property<string>("Headline")
                         .HasColumnType("text");
 
-                    b.Property<string>("Icon")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.PrimitiveCollection<List<string>>("Points")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -299,35 +295,14 @@ namespace TheChristmasZone.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Arrival")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Commute")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("GoingHome")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<string>("HostContact")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("HouseMapUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("NeedARide")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Parking")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("RideHailing")
                         .IsRequired()
                         .HasColumnType("text");
 

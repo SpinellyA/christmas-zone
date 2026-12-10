@@ -42,7 +42,7 @@ public sealed class PartySeederTests(PartyApiFactory factory)
         Assert.Equal(1, await db.PartyDetails.CountAsync());
         Assert.Equal(8, await db.PartyEvents.CountAsync());
         Assert.Equal(0, await db.Teams.CountAsync());
-        Assert.Equal(9, await db.FaqItems.CountAsync());
+        Assert.Equal(0, await db.FaqItems.CountAsync()); // the Host writes the Info page
         Assert.Equal(0, await db.EventResults.CountAsync());
         Assert.Equal(0, await db.Announcements.CountAsync());
         Assert.Equal(0, await db.SantaPairings.CountAsync());

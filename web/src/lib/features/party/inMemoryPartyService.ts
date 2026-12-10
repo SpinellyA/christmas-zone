@@ -74,6 +74,12 @@ export class InMemoryPartyService implements PartyService {
 		return this.current;
 	}
 
+	async setGiftBudget(giftBudget: string): Promise<PartyDetails> {
+		this.#details = { ...this.#details, giftBudget: giftBudget.trim() };
+		this.#changed.raise();
+		return this.current;
+	}
+
 	/** The draw date moved (the mock Secret Santa calls this, as the API sends `PartyChanged`). */
 	announceChange(): void {
 		this.#changed.raise();

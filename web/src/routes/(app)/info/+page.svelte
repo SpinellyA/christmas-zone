@@ -19,7 +19,11 @@
 		What to wear, what to bring, and how the night works.
 	</PageHeader>
 
-	{#each data.sections as section, index (section.title)}
+	{#if data.sections.length === 0 && data.faq.length === 0}
+		<p class="empty-line">Nothing here yet. The Host is still working out the details.</p>
+	{/if}
+
+	{#each data.sections as section, index (index)}
 		<section
 			class="chapter chapter--split"
 			class:info-first={index === 0}
@@ -31,7 +35,7 @@
 					<p class="info-headline">{section.headline}</p>
 				{/if}
 				<ul class="info-points">
-					{#each section.points as point (point)}
+					{#each section.points as point, pointIndex (pointIndex)}
 						<li>{point}</li>
 					{/each}
 				</ul>
@@ -39,17 +43,19 @@
 		</section>
 	{/each}
 
-	<section class="chapter chapter--split" aria-labelledby="faq">
-		<h2 id="faq" class="chapter-title">Questions</h2>
-		<dl class="faq">
-			{#each data.faq as item (item.question)}
-				<div class="faq-item">
-					<dt class="row-title">{item.question}</dt>
-					<dd class="row-meta">{item.answer}</dd>
-				</div>
-			{/each}
-		</dl>
-	</section>
+	{#if data.faq.length > 0}
+		<section class="chapter chapter--split" aria-labelledby="faq">
+			<h2 id="faq" class="chapter-title">Questions</h2>
+			<dl class="faq">
+				{#each data.faq as item, faqIndex (faqIndex)}
+					<div class="faq-item">
+						<dt class="row-title">{item.question}</dt>
+						<dd class="row-meta">{item.answer}</dd>
+					</div>
+				{/each}
+			</dl>
+		</section>
+	{/if}
 </div>
 
 <style>

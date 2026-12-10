@@ -5,4 +5,6 @@ export interface VenueService {
 	getVenue(): Promise<Venue>;
 	/** Just the name and address, for the public pages and the TV. */
 	getBasics(): Promise<VenueBasics>;
+	/** Host only: the map link to the house; null removes it. */
+	setHouseMapUrl(houseMapUrl: string | null): Promise<void>;
 }

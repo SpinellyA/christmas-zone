@@ -20,4 +20,8 @@ export class HttpVenueService implements VenueService {
 	getBasics(): Promise<VenueBasics> {
 		return this.#api.getJson<VenueBasics>('/api/venue/basics');
 	}
+
+	async setHouseMapUrl(houseMapUrl: string | null): Promise<void> {
+		await this.#api.sendJson('PUT', '/api/admin/venue/house-map-url', { houseMapUrl });
+	}
 }

@@ -25,7 +25,6 @@ public static class PartySeed
         GiftBudget = "₱1,000",
         SecretSantaRules =
         [
-            "Budget is ₱1,000 (placeholder). Thoughtful beats expensive.",
             "One gift, wrapped, with a name tag showing the receiver's name only.",
             "Bring it by 10:30 PM and leave it under the tree.",
             "Write your wishlist before the draw: it locks when the names are drawn.",

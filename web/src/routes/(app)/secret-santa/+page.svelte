@@ -107,7 +107,7 @@
 					{/if}
 				{:else}
 					<p class="santa-lede">
-						Budget {party.giftBudget} (placeholder). One gift each, wrapped, with a name tag only.
+						Budget: {party.giftBudget}. One gift each, wrapped, with a name tag only.
 					</p>
 				{/if}
 				<!-- Once everything is revealed there's nothing secret left, so the privacy line goes away. -->
@@ -168,6 +168,7 @@
 			<section class="chapter chapter--split" aria-labelledby="santa-rules">
 				<h2 id="santa-rules" class="chapter-title">The rules</h2>
 				<ul class="hairline-list santa-rules">
+					<li>The budget is {party.giftBudget}. Thoughtful beats expensive.</li>
 					{#each party.secretSantaRules as rule (rule)}
 						<li>{rule}</li>
 					{/each}

@@ -55,6 +55,6 @@ describe('the neutral shell', () => {
 
 		expect((await shell.party.getDetails()).name).toBe('TheChristmasZone 2026');
 		expect((await shell.venue.getBasics()).name).toBe('The TCZ House');
-		expect(await shell.info.getDressCode()).toBe('Frost & Flannel.');
+		expect(await shell.info.getDressCode()).toBeNull();
 	});
 });

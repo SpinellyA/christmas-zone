@@ -1,4 +1,4 @@
-﻿using FastEndpoints;
+using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TheChristmasZone.Api.Data;
 
@@ -19,12 +19,7 @@ public sealed class GetVenueEndpoint(PartyDbContext db) : EndpointWithoutRequest
                 venue.Name,
                 venue.Address,
                 venue.HostContact,
-                venue.Arrival,
-                venue.Parking,
-                venue.RideHailing,
-                venue.Commute,
-                venue.GoingHome,
-                venue.NeedARide))
+                venue.HouseMapUrl))
             .FirstOrDefaultAsync(ct);
 
         if (venue is null)

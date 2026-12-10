@@ -10,9 +10,6 @@ public class InfoSection
 
     public required string Title { get; set; }
 
-    /// <summary>Which drawn icon the frontend shows: "shirt", "shopping-bag", "house" or "sparkles".</summary>
-    public required string Icon { get; set; }
-
     public string? Headline { get; set; }
     public List<string> Points { get; set; } = [];
 }

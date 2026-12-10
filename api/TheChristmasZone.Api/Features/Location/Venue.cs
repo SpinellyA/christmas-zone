@@ -1,16 +1,16 @@
 namespace TheChristmasZone.Api.Features.Location;
 
-/// <summary>Where the party is and how to get there and home. There is exactly one row.</summary>
+/// <summary>Where the party is. There is exactly one row.</summary>
 public class Venue
 {
     public int Id { get; set; }
     public required string Name { get; set; }
     public required string Address { get; set; }
     public required string HostContact { get; set; }
-    public required string Arrival { get; set; }
-    public required string Parking { get; set; }
-    public required string RideHailing { get; set; }
-    public required string Commute { get; set; }
-    public required string GoingHome { get; set; }
-    public required string NeedARide { get; set; }
+
+    /// <summary>
+    /// A map link to the house itself, set by the Host in Admin. Null until then. Only signed-in friends see it, and it's
+    /// not in the seed, because the repository is public and this is somebody's home.
+    /// </summary>
+    public string? HouseMapUrl { get; set; }
 }

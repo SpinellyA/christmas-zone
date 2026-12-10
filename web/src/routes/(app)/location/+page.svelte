@@ -1,20 +1,17 @@
-<!-- Where the party is (the house on the Busay ridge, the city below), how to get there, and how everyone gets home. -->
+<!-- Where the party is (with the landmark to look for) and how to get there. -->
 <script lang="ts">
-	import { liveClock, liveParty, toasts } from '#lib/app/appState.svelte.ts';
+	import { toasts } from '#lib/app/appState.svelte.ts';
 	import Button from '#lib/components/Button.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import { cityLitFraction } from '#lib/features/city-lights/cityLitFraction.ts';
-	import { venueArea } from '#lib/features/home/heroLines.ts';
-	import OverlookDiagram from '#lib/features/home/OverlookDiagram.svelte';
 	import DirectionRow from '#lib/features/location/DirectionRow.svelte';
-	import { mapsUrlOf } from '#lib/features/location/venue.ts';
+	import LandmarkPhoto from '#lib/features/location/LandmarkPhoto.svelte';
+	import { JEEP_STOP_URL, mapsUrlOf } from '#lib/features/location/venue.ts';
 	import { copyText } from '#lib/shared/browser/copyText.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const venue = $derived(data.venue);
-	const lit = $derived(cityLitFraction(liveClock.now, liveParty.or(data.party)));
 
 	async function copyAddress() {
 		if (await copyText(venue.address)) {
@@ -36,38 +33,41 @@
 			<p class="location-address">{venue.address}</p>
 			<div class="location-actions">
 				<Button startIcon="copy" onclick={copyAddress}>Copy address</Button>
-				<Button variant="outlined" startIcon="map" href={mapsUrlOf(venue)} external>
-					Open in Maps
+				<Button
+					variant="outlined"
+					startIcon="map"
+					href={venue.houseMapUrl ?? mapsUrlOf(venue)}
+					external
+				>
+					{venue.houseMapUrl ? 'Find the house in Maps' : 'Open in Maps'}
 				</Button>
 			</div>
 		</div>
 		<div class="location-view">
-			<OverlookDiagram area={venueArea(venue)} {lit} />
+			<LandmarkPhoto />
 		</div>
 	</div>
 
 	<section class="chapter chapter--split" aria-labelledby="directions">
 		<h2 id="directions" class="chapter-title">How to get here</h2>
 		<div>
-			<ul class="hairline-list">
-				<DirectionRow icon="car" title="By car" text={venue.parking} />
-				<DirectionRow icon="taxi" title="By ride-hailing" text={venue.rideHailing} />
-				<DirectionRow icon="bus" title="By commute" text={venue.commute} />
-				<DirectionRow icon="door" title="When you arrive" text={venue.arrival} />
-			</ul>
-			<p class="location-note">
-				Some of these details are placeholders until the Host confirms them.
-			</p>
-		</div>
-	</section>
-
-	<section class="chapter chapter--split" aria-labelledby="going-home">
-		<h2 id="going-home" class="chapter-title">Getting home</h2>
-		<div>
-			<ul class="hairline-list">
-				<DirectionRow icon="moon" title="Going home" text={venue.goingHome} />
-				<DirectionRow icon="message" title="Need a ride?" text={venue.needARide} />
-			</ul>
+			<ol class="hairline-list location-steps">
+				<DirectionRow icon="bus" title="Ride a Plaza Housing jeep">
+					Take the 04I or 04H, or any jeep that goes to “Plaza Housing”.
+				</DirectionRow>
+				<DirectionRow icon="map-pin" title="Stay on to the end">
+					Get off at the furthest it goes, usually around
+					<a href={JEEP_STOP_URL} target="_blank" rel="noopener noreferrer">
+						Angel's Burger / Busay Birthing Center
+					</a>.
+				</DirectionRow>
+				<DirectionRow icon="house" title="Walk to the house">
+					It's on foot from there. <strong>
+						Be careful and keep to the safe side of the road:
+					</strong>
+					there's barely any sidewalk.
+				</DirectionRow>
+			</ol>
 			<p class="location-contact">Questions on the day? {venue.hostContact}.</p>
 		</div>
 	</section>
@@ -113,10 +113,8 @@
 		border-top: 1px solid var(--tcz-edge);
 	}
 
-	.location-note {
-		margin: 18px 0 0;
-		font-size: 0.85rem;
-		color: var(--tcz-text-faint);
+	.location-steps strong {
+		color: var(--tcz-text);
 	}
 
 	.location-contact {

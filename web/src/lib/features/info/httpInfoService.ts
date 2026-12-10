@@ -26,4 +26,8 @@ export class HttpInfoService implements InfoService {
 		const dressCode = await this.#api.getJson<{ headline: string | null }>('/api/info/dress-code');
 		return dressCode.headline;
 	}
+
+	async save(sections: readonly InfoSection[], faq: readonly FaqItem[]): Promise<void> {
+		await this.#api.sendJson('PUT', '/api/admin/info', { sections, faq });
+	}
 }

@@ -63,5 +63,5 @@
 </LandingArrival>
 <YourQuickCard {party} />
 <LineupTeaser moments={lineup} partyEndsAt={party.endsAt} {isSignedIn} />
-<VenueSpotlight venue={data.venue} {party} dressCode={data.dressCode} {lit} {isSignedIn} />
+<VenueSpotlight venue={data.venue} {party} dressCode={data.dressCode} {isSignedIn} />
 <ClosingCall {party} {lit} {isSignedIn} />

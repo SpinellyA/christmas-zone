@@ -1,22 +1,23 @@
-<!-- One way of getting there (or home): a small drawn icon, a bold label, and the details. -->
+<!-- One step of getting there: a small drawn icon, a bold label, and the details. -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import type { IconName } from '#lib/components/icons/iconRegistry.ts';
 
 	interface Props {
 		icon: IconName;
 		title: string;
-		text: string;
+		children: Snippet;
 	}
 
-	let { icon, title, text }: Props = $props();
+	let { icon, title, children }: Props = $props();
 </script>
 
 <li class="direction">
 	<span class="direction-icon"><Icon name={icon} size={22} /></span>
 	<div>
 		<h3 class="row-title direction-title">{title}</h3>
-		<p class="row-meta direction-text">{text}</p>
+		<p class="row-meta direction-text">{@render children()}</p>
 	</div>
 </li>
 

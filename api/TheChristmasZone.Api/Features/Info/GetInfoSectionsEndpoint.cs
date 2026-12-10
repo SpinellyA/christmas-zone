@@ -1,4 +1,4 @@
-﻿using FastEndpoints;
+using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TheChristmasZone.Api.Data;
 
@@ -16,7 +16,7 @@ public sealed class GetInfoSectionsEndpoint(PartyDbContext db) : EndpointWithout
     {
         var sections = await db.InfoSections
             .OrderBy(section => section.Position)
-            .Select(section => new InfoSectionResponse(section.Title, section.Icon, section.Headline, section.Points))
+            .Select(section => new InfoSectionResponse(section.Title, section.Headline, section.Points))
             .ToListAsync(ct);
 
         await Send.OkAsync(sections, ct);

@@ -10,12 +10,21 @@
 	import ChipGroup from '#lib/components/ChipGroup.svelte';
 	import FormProblem from '#lib/components/FormProblem.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { dateTimeInputOf, instantFromDateTimeInput } from '#lib/features/secret-santa/drawDateInput.ts';
+	import {
+		dateTimeInputOf,
+		instantFromDateTimeInput
+	} from '#lib/features/secret-santa/drawDateInput.ts';
 	import type { SantaStatus } from '#lib/features/secret-santa/santaStatus.ts';
-	import { secretSantaStates, type SecretSantaState } from '#lib/features/secret-santa/secretSantaState.ts';
+	import {
+		secretSantaStates,
+		type SecretSantaState
+	} from '#lib/features/secret-santa/secretSantaState.ts';
 	import { ApiProblem, problemMessageOf } from '#lib/shared/http/apiProblem.ts';
 	import { dateAndTime, ZONE_LABEL } from '#lib/shared/time/partyTime.ts';
 	import AdminTool from './AdminTool.svelte';
+	import GiftBudgetForm from './GiftBudgetForm.svelte';
+
+	let { giftBudget }: { giftBudget: string } = $props();
 
 	let status = $state<SantaStatus | null>(null);
 	let drawText = $state('');
@@ -23,7 +32,10 @@
 	let problem: string | null = $state(null);
 	let isConfirmingRedraw = $state(false);
 
-	const stateOptions = secretSantaStates.map((option) => ({ value: option.state, label: option.label }));
+	const stateOptions = secretSantaStates.map((option) => ({
+		value: option.state,
+		label: option.label
+	}));
 	const drawPassed = $derived(status !== null && liveClock.now >= status.drawAt);
 
 	$effect(() => {
@@ -58,7 +70,8 @@
 			status = await secretSantaService.setDrawDate(drawAt);
 			toasts.show(`Names will be drawn on ${dateAndTime(drawAt)} ${ZONE_LABEL}.`, 'success');
 		} catch (error) {
-			const fieldError = error instanceof ApiProblem ? (error.fieldErrors.drawAt?.[0] ?? null) : null;
+			const fieldError =
+				error instanceof ApiProblem ? (error.fieldErrors.drawAt?.[0] ?? null) : null;
 			dateError = fieldError ?? null;
 			problem = fieldError ? null : problemMessageOf(error);
 		}
@@ -69,7 +82,10 @@
 		problem = null;
 		try {
 			await secretSantaService.draw();
-			toasts.show('Names drawn. Everyone can see their match, and wishlists are locked.', 'success');
+			toasts.show(
+				'Names drawn. Everyone can see their match, and wishlists are locked.',
+				'success'
+			);
 		} catch (error) {
 			problem = problemMessageOf(error);
 		}
@@ -95,7 +111,9 @@
 		<p class="santa-now">
 			{#if status.state === 'NotDrawn'}
 				<span class="santa-light santa-light--waiting" aria-hidden="true"></span>
-				Not drawn yet. {drawPassed ? 'The draw date has passed.' : `Draws on ${dateAndTime(status.drawAt)} ${ZONE_LABEL}.`}
+				Not drawn yet. {drawPassed
+					? 'The draw date has passed.'
+					: `Draws on ${dateAndTime(status.drawAt)} ${ZONE_LABEL}.`}
 			{:else if status.state === 'Drawn'}
 				<span class="santa-light" aria-hidden="true"></span>
 				Drawn. Everyone has their match; wishlists are locked.
@@ -120,6 +138,8 @@
 			<div><Button type="submit" variant="outlined">Save the draw date</Button></div>
 		</form>
 
+		<GiftBudgetForm {giftBudget} />
+
 		<div class="santa-actions">
 			{#if status.state === 'NotDrawn'}
 				<Button onclick={drawNow}>Draw now</Button>
@@ -129,17 +149,25 @@
 		</div>
 		{#if isConfirmingRedraw}
 			<div class="santa-confirm" role="group" aria-label="Draw again?">
-				<p class="santa-confirm-text">Draw again? Everyone gets a new match, including anyone who's already shopping.</p>
+				<p class="santa-confirm-text">
+					Draw again? Everyone gets a new match, including anyone who's already shopping.
+				</p>
 				<div class="santa-actions">
 					<Button onclick={drawNow}>Draw again</Button>
-					<Button variant="text" onclick={() => (isConfirmingRedraw = false)}>Keep the matches</Button>
+					<Button variant="text" onclick={() => (isConfirmingRedraw = false)}>
+						Keep the matches
+					</Button>
 				</div>
 			</div>
 		{/if}
 
 		<div class="santa-override">
 			<span class="santa-override-label">Set the state by hand</span>
-			<ChipGroup label="Secret Santa state" options={stateOptions} bind:value={() => status?.state ?? 'NotDrawn', setState} />
+			<ChipGroup
+				label="Secret Santa state"
+				options={stateOptions}
+				bind:value={() => status?.state ?? 'NotDrawn', setState}
+			/>
 		</div>
 		{#if problem}<FormProblem message={problem} />{/if}
 	{/if}

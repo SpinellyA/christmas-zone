@@ -83,7 +83,8 @@
 				help="Add, edit and remove the night's events. Record a game's podium or run a tournament's bracket from the event itself."
 			>
 				<p class="tool-fact">
-					<span class="data">{data.events.length}</span> events, <span class="data">{scored.length}</span> for points
+					<span class="data">{data.events.length}</span> events,
+					<span class="data">{scored.length}</span> for points
 				</p>
 				<a href="/admin/events" class="link-row">Open the program <Icon name="arrow-right" /></a>
 			</AdminTool>
@@ -100,13 +101,20 @@
 				<a href="/admin/party" class="link-row">Move the party <Icon name="arrow-right" /></a>
 			</AdminTool>
 
-			<SecretSantaTool />
+			<SecretSantaTool giftBudget={party.giftBudget} />
 
 			<AdminTool
 				title="The Tab"
 				help="The potluck's shared bill. Lock it while you collect, and mark who's paid (or been paid back)."
 			>
 				<a href="/tab" class="link-row"><Icon name="receipt" /> Open The Tab</a>
+			</AdminTool>
+
+			<AdminTool
+				title="Info page"
+				help="Write what your friends should know: dress code, what to bring, house rules, questions. Also the map link to the house."
+			>
+				<a href="/admin/info" class="link-row">Edit the info <Icon name="arrow-right" /></a>
 			</AdminTool>
 
 			{#if viewer}
@@ -117,7 +125,9 @@
 				title="Friend locations"
 				help="Pin where each friend's light stands in the city, or mark who lives at the TCZ House. Visitors only see the neighbourhood."
 			>
-				<a href="/admin/locations" class="link-row"><Icon name="map-pin" /> Open the locations map</a>
+				<a href="/admin/locations" class="link-row">
+					<Icon name="map-pin" /> Open the locations map
+				</a>
 			</AdminTool>
 
 			<AdminTool
