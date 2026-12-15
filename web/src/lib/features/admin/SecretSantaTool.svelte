@@ -23,6 +23,7 @@
 	import { dateAndTime, ZONE_LABEL } from '#lib/shared/time/partyTime.ts';
 	import AdminTool from './AdminTool.svelte';
 	import GiftBudgetForm from './GiftBudgetForm.svelte';
+	import HostMatches from './HostMatches.svelte';
 
 	let { giftBudget }: { giftBudget: string } = $props();
 
@@ -160,6 +161,8 @@
 				</div>
 			</div>
 		{/if}
+
+		{#if status.state !== 'NotDrawn'}<HostMatches />{/if}
 
 		<div class="santa-override">
 			<span class="santa-override-label">Set the state by hand</span>

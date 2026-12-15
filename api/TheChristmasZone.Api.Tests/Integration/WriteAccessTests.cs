@@ -21,6 +21,7 @@ public sealed class WriteAccessTests(PartyApiFactory factory)
     public static TheoryData<string, string> HostRoutes => new()
     {
         { "GET", "/api/admin/wishlists" },
+        { "GET", "/api/admin/secret-santa/matches" },
         { "PUT", "/api/admin/party/dates" },
         { "PUT", "/api/admin/party/gift-budget" },
         { "PUT", "/api/admin/info" },

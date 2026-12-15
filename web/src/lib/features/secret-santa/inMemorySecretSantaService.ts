@@ -1,4 +1,4 @@
-﻿import { EventSource } from '#lib/shared/events/eventSource.ts';
+import { EventSource } from '#lib/shared/events/eventSource.ts';
 import { refusal } from '#lib/shared/http/refusal.ts';
 import type { Instant } from '#lib/shared/time/partyTime.ts';
 import {
@@ -107,6 +107,12 @@ export class InMemorySecretSantaService implements SecretSantaService {
 
 	async getPairings() {
 		return (await this.getState()) === 'Revealed' ? secretSantaSeed : [];
+	}
+
+	async getMatchesAsHost() {
+		// Reading the state first lets the schedule run the draw if it's due.
+		const state = await this.getState();
+		return state !== 'NotDrawn' || this.#hasEverDrawn ? secretSantaSeed : [];
 	}
 
 	onStateChanged(listener: () => void) {

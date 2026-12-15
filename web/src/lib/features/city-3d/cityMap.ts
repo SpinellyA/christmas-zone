@@ -10,6 +10,8 @@ import { crewSpecs, crewTowerHeight, fillSpecs, houseSpecs, type PlacedCrewTower
 import type { CrewTower } from './crewTowers.ts';
 import { houseGlowFor } from './cityTween.ts';
 import { CREW_LOT_CLEARANCE, CREW_TOWER_WIDTH, crewLots } from './crewQuarter.ts';
+import { CityGroundwork, type GroundworkLayer } from './cityGroundwork.ts';
+import { registerElevationProtocol, repairedTilesUrl } from './elevationProtocol.ts';
 import { FILL_LOT, placeFillBuildings } from './fillBuildings.ts';
 import { FillCityLayer } from './fillCityLayer.ts';
 import { cameraFor } from './mapCamera.ts';
@@ -45,7 +47,7 @@ const OSM_STEP = 0.04;
 
 /**
  * The real Cebu at night: MapLibre with the night style, and the city layer (fill, friends' towers, the TCZ House)
- * on it. It loads its tiles, builds the fill from the roads and land use it finds, and says when it's ready, or
+ * on it. It loads its tiles, builds the fill from the whole metro's roads and land use, and says when it's ready, or
  * that it gave up. Everything here runs in the browser only, in its own lazily loaded chunk.
  */
 export class CityMap {
@@ -53,6 +55,8 @@ export class CityMap {
 	readonly #layer: FillCityLayer;
 	readonly #events: CityMapEvents;
 	readonly #lots = crewLots();
+	/** What the fill is laid out from; let go once it's built. */
+	#groundwork: CityGroundwork | null;
 	readonly #terrain: TerrainGrid;
 	readonly #timeout: ReturnType<typeof setTimeout>;
 	#tileErrors = 0;
@@ -72,25 +76,32 @@ export class CityMap {
 	fillStats: FillStats | null = null;
 
 	static async create(container: HTMLElement, events: CityMapEvents): Promise<CityMap | null> {
-		const [tiles, terrain] = await Promise.all([
-			loadVectorTiles(),
-			TerrainGrid.load(TERRARIUM_TILES, METRO_CEBU, MAP_SOURCE_LIMITS.demMaxZoom, TERRAIN_EXAGGERATION)
-		]);
-		if (!tiles) {
+		registerElevationProtocol();
+		const terrainLoad = TerrainGrid.load(TERRARIUM_TILES, METRO_CEBU, MAP_SOURCE_LIMITS.demMaxZoom, TERRAIN_EXAGGERATION);
+		const tiles = await loadVectorTiles();
+		const groundwork = tiles?.[0] ? await CityGroundwork.load(tiles[0], METRO_CEBU) : null;
+		if (!tiles || !groundwork) {
 			events.onFailed('tiles-failed');
 			return null;
 		}
-		return new CityMap(container, tiles, terrain, events);
+		return new CityMap(container, tiles, groundwork, await terrainLoad, events);
 	}
 
-	private constructor(container: HTMLElement, vectorTiles: string[], terrain: TerrainGrid, events: CityMapEvents) {
+	private constructor(
+		container: HTMLElement,
+		vectorTiles: string[],
+		groundwork: CityGroundwork,
+		terrain: TerrainGrid,
+		events: CityMapEvents
+	) {
 		this.#events = events;
+		this.#groundwork = groundwork;
 		this.#terrain = terrain;
 		this.#layer = new FillCityLayer({ onFirstDraw: () => this.#markReady(), onFrame: () => this.#afterFrame() });
 		const box = METRO_CEBU;
 		this.#map = new maplibregl.Map({
 			container,
-			style: nightStyle({ vectorTiles, demTiles: [TERRARIUM_TILES] }, 0),
+			style: nightStyle({ vectorTiles, demTiles: [repairedTilesUrl(TERRARIUM_TILES)] }, 0),
 			attributionControl: false,
 			interactive: false,
 			fadeDuration: 0,
@@ -313,8 +324,13 @@ export class CityMap {
 	};
 
 	#buildFill(): void {
+		const groundwork = this.#groundwork;
+		if (!groundwork) {
+			return;
+		}
+		this.#groundwork = null;
 		const startedAt = performance.now();
-		const features = (sourceLayer: string) => this.#map.querySourceFeatures('omt', { sourceLayer });
+		const features = (layer: GroundworkLayer) => groundwork.features(layer);
 		const house = toLocal(TCZ_HOUSE);
 		const bounds = localBounds(METRO_CEBU);
 		const roads = roadsFrom(features('transportation'));

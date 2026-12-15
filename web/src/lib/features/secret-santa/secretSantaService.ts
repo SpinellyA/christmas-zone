@@ -1,4 +1,4 @@
-﻿import type { Instant } from '#lib/shared/time/partyTime.ts';
+import type { Instant } from '#lib/shared/time/partyTime.ts';
 import type { SantaPairing } from './santaPairing.ts';
 import type { SantaStatus } from './santaStatus.ts';
 import type { SecretSantaState } from './secretSantaState.ts';
@@ -17,6 +17,8 @@ export interface SecretSantaService {
 	getReceiverSlug(giverSlug: string): Promise<string | null>;
 	/** The full draw. Only shown to people once the state is Revealed. */
 	getPairings(): Promise<readonly SantaPairing[]>;
+	/** Host only: who buys for whom, before the reveal too. Empty until names have been drawn. */
+	getMatchesAsHost(): Promise<readonly SantaPairing[]>;
 	/** Called after every state or date change. Returns a function that stops listening. */
 	onStateChanged(listener: () => void): () => void;
 }

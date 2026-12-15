@@ -18,7 +18,7 @@ const notDrawn: SantaStatus = {
 describe('the Secret Santa phases', () => {
 	it.each([
 		['NotDrawn', 'Write your wishlist'],
-		['Drawn', 'Your Secret Santa'],
+		['Drawn', "You're buying for…"],
 		['Revealed', 'The big reveal']
 	] as const)('%s shows "%s"', (state, title) => {
 		expect(santaTitleFor(state)).toBe(title);
@@ -30,8 +30,8 @@ describe('the Secret Santa phases', () => {
 		);
 	});
 
-	it('at the draw time, while the server draws: says it is happening', () => {
-		expect(drawLineFor(notDrawn, notDrawn.drawAt)).toMatch(/being drawn right now/);
+	it('past the draw time but not drawn (drawing now, or reopened by the Host): wishlists are still open', () => {
+		expect(drawLineFor(notDrawn, notDrawn.drawAt)).toMatch(/still change your wishlist/);
 	});
 
 	it('a held-up draw says why, in the API words', () => {

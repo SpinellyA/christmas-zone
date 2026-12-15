@@ -60,5 +60,5 @@ function beforeTheParty(
 	const body = hasEmptyWishlist
 		? "See who you're buying for, and add something to your own wishlist."
 		: "Press and hold the city to see who you're buying for.";
-	return { headline: 'Your Secret Santa is ready.', body, isHighlighted: true };
+	return { headline: "See who you're buying for.", body, isHighlighted: true };
 }

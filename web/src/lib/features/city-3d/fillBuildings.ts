@@ -65,7 +65,7 @@ const INLAND_SHARE = 0.72;
 /** A lot inside an area looks this far for a road to face. */
 const FACING_REACH = 70;
 /** The most buildings the GPU is given. */
-export const MAX_FILL = 26000;
+export const MAX_FILL = 48000;
 
 interface Lot {
 	readonly cx: number;

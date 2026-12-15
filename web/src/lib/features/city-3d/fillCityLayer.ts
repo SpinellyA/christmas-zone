@@ -21,11 +21,15 @@ import type { CityTransition } from './cityState.ts';
 import type { CrewSpecs, GlowSpec } from './citySpecs.ts';
 import { cityTween, type CityTween, type TweenTargets } from './cityTween.ts';
 
+/** How often the settled city is drawn again for its breathing stars. */
+const BREATH_FRAME_MS = 66;
+
 /**
  * The city on the real map: a MapLibre custom layer that draws with three.js into the map's own WebGL context, in
  * the same depth as the terrain and OSM's buildings. It holds the fill buildings, the friends' towers and the TCZ
  * House, and plays the build: towers rise and windows switch on as the built and lit shares move.
- * It draws only when MapLibre does (on a change), and asks for more frames only while something is moving.
+ * It draws only when MapLibre does: every frame while something is moving, and a few times a second otherwise, just
+ * enough for the stars to breathe. Off-screen or in a hidden tab it asks for nothing.
  */
 export class FillCityLayer implements CustomLayerInterface {
 	readonly id = 'tcz-city';
@@ -51,6 +55,7 @@ export class FillCityLayer implements CustomLayerInterface {
 	#tween: CityTween | null = null;
 	#isVisible = true;
 	#hasDrawn = false;
+	#breath: ReturnType<typeof setInterval> | undefined;
 	readonly #onFirstDraw: () => void;
 	readonly #onFrame: () => void;
 	readonly #startedAt = performance.now();
@@ -64,9 +69,11 @@ export class FillCityLayer implements CustomLayerInterface {
 		this.#map = map;
 		this.#renderer = new WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
 		this.#renderer.autoClear = false;
+		this.#breath = setInterval(() => this.#hasDrawn && this.#repaint(), BREATH_FRAME_MS);
 	}
 
 	onRemove(): void {
+		clearInterval(this.#breath);
 		for (const object of [this.#fill, this.#crew, this.#crewGlows, this.#house, this.#houseGlows, ...this.#scaffolds]) {
 			object?.geometry.dispose();
 		}
@@ -164,7 +171,9 @@ export class FillCityLayer implements CustomLayerInterface {
 		}
 		this.uniforms.uTime.value = now;
 		this.uniforms.uSweeping.value = isMoving ? 1 : 0;
-		this.uniforms.uViewportHeight.value = map.getCanvas().height;
+		const canvas = map.getCanvas();
+		this.uniforms.uViewportHeight.value = canvas.height;
+		this.uniforms.uPixelRatio.value = canvas.height / Math.max(1, canvas.clientHeight);
 		renderer.resetState();
 		renderer.render(this.#scene, this.#camera);
 		if (!this.#hasDrawn && this.#fill) {

@@ -1,19 +1,19 @@
 <!--
 	Your private Secret Santa page, in one of three states:
 	- Not drawn: write your wishlist. When the names are drawn (and wishlists lock), counted down to the second.
-	- Drawn: press and hold to switch your match's light on, then their wishlist; yours is locked.
+	- Drawn: press the star to turn your match's card over, then their wishlist; yours is locked.
 	- Revealed: the full string of who gave to whom.
 	The draw happens by itself on its date (the server's schedule), and the page flips over live when it does.
 -->
 <script lang="ts">
-	import { liveClock, liveParty, santaRevealMemory, toasts, viewerSession } from '#lib/app/appState.svelte.ts';
+	import { liveClock, liveParty, toasts, viewerSession } from '#lib/app/appState.svelte.ts';
 	import { areDemoToolsEnabled, secretSantaService, wishlistService } from '#lib/app/services.ts';
 	import ChipGroup from '#lib/components/ChipGroup.svelte';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import NightCountdown from '#lib/components/NightCountdown.svelte';
 	import { countdownUntil } from '#lib/features/party/countdown.ts';
 	import type { Participant } from '#lib/features/participants/participant.ts';
-	import MatchLightReveal from '#lib/features/secret-santa/MatchLightReveal.svelte';
+	import MatchStage from '#lib/features/secret-santa/MatchStage.svelte';
 	import SantaKeyDates from '#lib/features/secret-santa/SantaKeyDates.svelte';
 	import { drawLineFor, santaSignpostFor, santaTitleFor } from '#lib/features/secret-santa/santaPageText.ts';
 	import SantaRing from '#lib/features/secret-santa/SantaRing.svelte';
@@ -23,8 +23,8 @@
 	import { secretSantaStates, type SecretSantaState } from '#lib/features/secret-santa/secretSantaState.ts';
 	import WishlistEditor from '#lib/features/secret-santa/WishlistEditor.svelte';
 	import type { WishlistItem } from '#lib/features/secret-santa/wishlistItem.ts';
-	import WishlistView from '#lib/features/secret-santa/WishlistView.svelte';
 	import { problemMessageOf } from '#lib/shared/http/apiProblem.ts';
+	import type { Instant } from '#lib/shared/time/partyTime.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -86,12 +86,27 @@
 	<title>Secret Santa · TheChristmasZone</title>
 </svelte:head>
 
+{#snippet practicalBits(drawAt: Instant)}
+	{#if drawState !== 'NotDrawn'}
+		<p class="santa-lede">
+			Budget: {party.giftBudget}. One gift each, wrapped, with a name tag only.
+		</p>
+	{/if}
+	<!-- Once everything is revealed there's nothing secret left, so the privacy line goes away. -->
+	{#if drawState !== 'Revealed'}
+		<p class="santa-privacy">
+			<Icon name="lock" size={16} /> Only you can see this page. Keep it out of the group chat.
+		</p>
+	{/if}
+	<SantaKeyDates {party} {drawAt} now={liveClock.now} />
+{/snippet}
+
 {#if viewer && status && drawState}
 	<div class="tcz-page">
 		<!-- The hero: your match is the moment. Phones stack the words above the card; desktop sets them side by side. -->
 		<section
 			class="santa-hero"
-			class:santa-hero--single={drawState === 'Revealed'}
+			class:santa-hero--single={drawState !== 'NotDrawn'}
 			aria-labelledby="santa-title"
 		>
 			<div>
@@ -105,24 +120,21 @@
 							<NightCountdown value={toDraw} />
 						</div>
 					{/if}
+					{@render practicalBits(status.drawAt)}
+				{:else if drawState === 'Drawn' && match}
+					<MatchStage {match} wishlist={matchWishlist}>
+						{@render practicalBits(status.drawAt)}
+					</MatchStage>
 				{:else}
-					<p class="santa-lede">
-						Budget: {party.giftBudget}. One gift each, wrapped, with a name tag only.
-					</p>
+					{#if drawState === 'Drawn'}
+						<p class="santa-lede">You're not in this draw. Ask the Host if that's a surprise.</p>
+					{/if}
+					{@render practicalBits(status.drawAt)}
 				{/if}
-				<!-- Once everything is revealed there's nothing secret left, so the privacy line goes away. -->
-				{#if drawState !== 'Revealed'}
-					<p class="santa-privacy">
-						<Icon name="lock" size={16} /> Only you can see this page. Keep it out of the group chat.
-					</p>
-				{/if}
-				<SantaKeyDates {party} drawAt={status.drawAt} now={liveClock.now} />
 			</div>
 
 			{#if drawState === 'NotDrawn'}
 				<SantaSealedCard drawOn={status.drawAt} />
-			{:else if drawState === 'Drawn' && match}
-				<MatchLightReveal {match} />
 			{/if}
 		</section>
 
@@ -133,16 +145,7 @@
 					<WishlistEditor participantSlug={viewer.slug} isLocked={status.wishlistsLocked} />
 				</div>
 			</section>
-		{:else if drawState === 'Drawn' && match}
-			<section class="chapter chapter--split" aria-labelledby="their-wishlist">
-				<h2 id="their-wishlist" class="chapter-title">
-					{santaRevealMemory.isRevealed ? `${match.tag}'s wishlist` : 'Their wishlist'}
-				</h2>
-				<WishlistView
-					items={matchWishlist}
-					emptyText="They didn't write one before the draw. Go with your gut."
-				/>
-			</section>
+
 		{:else if drawState === 'Revealed'}
 			<section class="chapter" aria-labelledby="who-gave">
 				<h2 id="who-gave" class="chapter-title">Who gave to whom</h2>

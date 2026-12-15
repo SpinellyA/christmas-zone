@@ -53,6 +53,16 @@ describe('InMemorySecretSantaService: on the API schedule', () => {
 		expect(await service.getReceiverSlug('mika')).toBeNull();
 	});
 
+	it('the Host can look up every match once drawn, while friends still get nothing but their own', async () => {
+		const { service, setNow } = santa(at(2026, 12, 8, 12, 0));
+		expect(await service.getMatchesAsHost()).toEqual([]);
+
+		setNow(drawAt);
+
+		expect(await service.getMatchesAsHost()).toEqual(secretSantaSeed);
+		expect(await service.getPairings()).toEqual([]);
+	});
+
 	it('at the draw date the names are drawn by themselves and wishlists lock; Mika gets Sky', async () => {
 		const { service, setNow } = santa(at(2026, 12, 8, 12, 0));
 		setNow(drawAt);

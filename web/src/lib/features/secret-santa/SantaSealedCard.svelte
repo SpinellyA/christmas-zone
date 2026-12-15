@@ -1,11 +1,10 @@
 <!--
-	Before the draw: the same plate as the reveal, but the city is dark and nobody's light is picked out yet.
+	Before the draw: the same city as the match card, dark and with no star on it, so it doesn't look pressable.
 	The draw date sits where your match's name will go.
 -->
 <script lang="ts">
-	import CityLights from '#lib/features/city-lights/CityLights.svelte';
 	import { shortDate, type Instant } from '#lib/shared/time/partyTime.ts';
-	import { DARK_CITY } from './matchLightHold.ts';
+	import CityPhoto from './CityPhoto.svelte';
 
 	interface Props {
 		drawOn: Instant;
@@ -21,10 +20,10 @@
 			<span>Not drawn yet</span>
 		</span>
 		<span class="sealed-view" aria-hidden="true">
-			<CityLights seed="santa-reveal" count={170} lit={DARK_CITY} withShore={false} />
+			<CityPhoto />
 		</span>
 		<span class="sealed-words" aria-hidden="true">
-			<span class="sealed-text">Every light is still off.</span>
+			<span class="sealed-text">The names aren't drawn yet.</span>
 			<span class="sealed-date">
 				Names are drawn on <span class="data">{shortDate(drawOn)}</span>
 			</span>
@@ -69,9 +68,8 @@
 		border-block: 1px solid var(--tcz-edge);
 	}
 
-	.sealed-view > :global(.city) {
-		position: absolute;
-		inset: 0;
+	.sealed-view > :global(picture) {
+		filter: brightness(0.4) saturate(0.6);
 	}
 
 	.sealed-words {

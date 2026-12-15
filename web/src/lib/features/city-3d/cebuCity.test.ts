@@ -20,7 +20,7 @@ import { isOnCrop, onCrop, PHOTO_CROPS } from './photoFrame.ts';
 import type { Rings } from './planeGeometry.ts';
 import { isTap, pickScreenTower } from './screenPicking.ts';
 import { placeTag } from './tagPlacement.ts';
-import { terrariumHeight } from './terrainGrid.ts';
+import { terrariumHeight } from './elevationTile.ts';
 import { roadsFrom } from './tileFeatures.ts';
 import { towerLabelFor } from './towerLabel.ts';
 

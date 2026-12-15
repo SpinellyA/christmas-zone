@@ -155,7 +155,7 @@ describe('santaNudgeFor', () => {
 		(hasEmptyWishlist, expectedBody) => {
 			const nudge = santaNudgeFor('Before', 'Drawn', hasEmptyWishlist, partySeed);
 
-			expect(nudge.headline).toBe('Your Secret Santa is ready.');
+			expect(nudge.headline).toBe("See who you're buying for.");
 			expect(nudge.body).toBe(expectedBody);
 			expect(nudge.isHighlighted).toBe(true);
 		}

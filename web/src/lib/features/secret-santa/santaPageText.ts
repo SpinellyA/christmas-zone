@@ -9,7 +9,7 @@ export function santaTitleFor(state: SecretSantaState): string {
 		case 'NotDrawn':
 			return 'Write your wishlist';
 		case 'Drawn':
-			return 'Your Secret Santa';
+			return "You're buying for…";
 		default:
 			return 'The big reveal';
 	}
@@ -31,7 +31,7 @@ export function drawLineFor(status: SantaStatus, now: Instant): string {
 		return status.drawBlockedReason;
 	}
 	if (now >= status.drawAt) {
-		return 'The names are being drawn right now. Your match shows up here in a moment.';
+		return 'The names are drawn soon. You can still change your wishlist until then.';
 	}
 	return `Names are drawn on ${shortDate(status.drawAt)} at ${time(status.drawAt)}. Wishlists lock then, so add yours before.`;
 }

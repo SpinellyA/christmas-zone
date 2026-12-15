@@ -379,9 +379,8 @@
 	.pin--in {
 		border-color: var(--person);
 		background: var(--person);
-		box-shadow:
-			0 0 0 3px color-mix(in srgb, var(--person) 22%, transparent),
-			0 0 12px 3px color-mix(in srgb, var(--person) 55%, transparent);
+		--star: var(--person);
+		--star-size: 84px;
 	}
 
 	.pin--active {
@@ -393,9 +392,45 @@
 		height: 9px;
 		scale: calc(1 / var(--zoom, 1));
 		background: var(--tcz-sodium);
-		box-shadow:
-			0 0 0 4px color-mix(in srgb, var(--tcz-sodium) 20%, transparent),
-			0 0 16px 4px color-mix(in srgb, var(--tcz-sodium) 50%, transparent);
+		--star: var(--tcz-sodium);
+		--star-size: 112px;
+	}
+
+	/*
+		Every light on the list is a star, as on the live map: a white-hot middle, a wide bloom in its own colour, and
+		rays. The bloom and the rays are drawn behind and around the pin, and breathe slowly.
+	*/
+	.pin--in::before,
+	.poster-house::before,
+	.pin--in::after,
+	.poster-house::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: var(--star-size);
+		height: var(--star-size);
+		translate: -50% -50%;
+		pointer-events: none;
+	}
+
+	.pin--in::before,
+	.poster-house::before {
+		background: radial-gradient(
+			closest-side,
+			#fff 0 4%,
+			color-mix(in srgb, var(--star) 85%, transparent) 10%,
+			color-mix(in srgb, var(--star) 38%, transparent) 28%,
+			color-mix(in srgb, var(--star) 12%, transparent) 58%,
+			transparent
+		);
+	}
+
+	.pin--in::after,
+	.poster-house::after {
+		background:
+			radial-gradient(50% 1.4px at 50% 50%, #fff, var(--star) 40%, transparent),
+			radial-gradient(1.4px 50% at 50% 50%, #fff, var(--star) 40%, transparent);
 	}
 
 	.poster-house--blazing {
@@ -458,6 +493,11 @@
 				linear(0, 0.012 0.8%, 0.05 1.7%, 0.2 4.2%, 0.46 8.3%, 0.72 13%, 0.89 18%, 0.98 23%, 1.02 28%, 1.032 33%, 1.028 39%, 1.012 48%, 1.001 60%, 0.998 74%, 1);
 		}
 
+		.pin--in::after,
+		.poster-house::after {
+			animation: star-breath 3.7s ease-in-out calc(var(--order, 0) * -0.9s) infinite alternate;
+		}
+
 		.poster--held .pin {
 			opacity: 0;
 		}
@@ -465,6 +505,13 @@
 		.poster--arrived .pin {
 			animation: pin-on 0.7s steps(1, end) both;
 			animation-delay: calc(1.4s + var(--order) * 0.11s);
+		}
+	}
+
+	@keyframes star-breath {
+		from {
+			opacity: 0.6;
+			scale: 0.72;
 		}
 	}
 

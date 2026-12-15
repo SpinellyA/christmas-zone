@@ -15,7 +15,7 @@ import { ATLAS_COLUMNS, ATLAS_ROWS, drawWindowAtlas } from './windowAtlas.ts';
 /**
  * The city's two materials. The walls: black blocks that rise storey by storey with the build, their windows from
  * the lit-window atlas, each pane switching on (with a strike and a stutter) as the lit share sweeps past it. And
- * the glows: soft points for the lights that may glow (a friend's crown, the TCZ House), added on top. Structure
+ * the glows: stars for the lights that may glow (a friend's crown, the TCZ House), added on top. Structure
  * itself never glows (the Lights-Glow rule).
  */
 
@@ -33,6 +33,8 @@ export interface CityUniforms {
 	/** The House's neighbours, lit while it blazes. */
 	readonly uNeighbours: IUniform<number>;
 	readonly uViewportHeight: IUniform<number>;
+	/** Device pixels per CSS pixel, so the stars keep their size on sharp screens. */
+	readonly uPixelRatio: IUniform<number>;
 }
 
 export function cityUniforms(): CityUniforms {
@@ -44,7 +46,8 @@ export function cityUniforms(): CityUniforms {
 		uHighlight: { value: -1 },
 		uHouseGlow: { value: 1 },
 		uNeighbours: { value: 0 },
-		uViewportHeight: { value: 1 }
+		uViewportHeight: { value: 1 },
+		uPixelRatio: { value: 1 }
 	};
 }
 
@@ -175,8 +178,11 @@ const GLOW_VERTEX = /* glsl */ `
 	uniform float uHouseGlow;
 	uniform float uNeighbours;
 	uniform float uViewportHeight;
+	uniform float uPixelRatio;
 	varying vec3 vColor;
 	varying float vStrength;
+	varying float vIsStar;
+	varying float vPhase;
 	void main() {
 		float rise = riseAt(aBuild.y);
 		float highlight = isHighlighted(aBuild.z);
@@ -191,27 +197,57 @@ const GLOW_VERTEX = /* glsl */ `
 		float pixels = length(centre.xy / centre.w - edge.xy / edge.w) * 0.5 * uViewportHeight;
 		vColor = aGlow.rgb;
 		vStrength = step(0.999, rise) * (kind > 1.5 ? uNeighbours : 1.0) * (kind > 0.5 && kind < 1.5 ? min(1.0, uHouseGlow) : 1.0);
-		gl_PointSize = vStrength > 0.0 ? clamp(pixels, 4.0, 120.0) : 0.0;
-		gl_Position = centre;
+		// Friends and the House are stars: big enough to find from across the city, however far off they are.
+		vIsStar = kind > 1.5 ? 0.0 : 1.0;
+		vPhase = aBuild.z * 2.4;
+		float smallest = kind > 0.5 ? 132.0 : (aGlow.w < 60.0 ? 40.0 : 100.0 * (1.0 + 0.5 * highlight));
+		float starPixels = clamp(pixels * 2.4, smallest * uPixelRatio, 230.0 * uPixelRatio);
+		float pointSize = vIsStar > 0.5 ? starPixels : clamp(pixels, 4.0, 120.0);
+		gl_PointSize = vStrength > 0.0 ? pointSize : 0.0;
+		// Its depth is taken from a little above it (nearer the camera), so the ground doesn't slice the glow in half.
+		vec4 above = projectionMatrix * modelViewMatrix * vec4(lifted + vec3(0.0, 0.0, size * 1.5), 1.0);
+		gl_Position = vec4(centre.xy, above.z / above.w * centre.w, centre.w);
 	}
 `;
 
 const GLOW_FRAGMENT = /* glsl */ `
+	uniform float uTime;
 	varying vec3 vColor;
 	varying float vStrength;
+	varying float vIsStar;
+	varying float vPhase;
+	// A thin ray along x: bright at the middle, tapering to nothing at its tip.
+	float ray(vec2 p, float reach) {
+		float along = clamp(1.0 - abs(p.x) / reach, 0.0, 1.0);
+		return along * along * exp(-abs(p.y) * 46.0 / max(along, 0.15));
+	}
 	void main() {
 		vec2 offset = gl_PointCoord * 2.0 - 1.0;
 		float distanceSquared = dot(offset, offset);
 		if (distanceSquared > 1.0) {
 			discard;
 		}
-		// A hard-edged light with a tight halo: neon, not haze.
-		float core = smoothstep(0.06, 0.02, distanceSquared);
-		float halo = exp(-distanceSquared * 7.0) * 0.5;
-		gl_FragColor = vec4(vColor * (core + halo) * vStrength, 1.0);
+		if (vIsStar < 0.5) {
+			// A hard-edged light with a tight halo: neon, not haze.
+			float light = smoothstep(0.06, 0.02, distanceSquared) + exp(-distanceSquared * 7.0) * 0.5;
+			gl_FragColor = vec4(vColor * light * vStrength, 1.0);
+			return;
+		}
+		// A star in a constellation: a white-hot core, a wide bloom in their colour, and four long rays with four short
+		// ones between. It breathes slowly, each star in its own time.
+		float breath = 0.5 + 0.5 * sin(uTime * 1.7 + vPhase);
+		float edge = 1.0 - distanceSquared;
+		float core = exp(-distanceSquared * 260.0);
+		float inner = exp(-distanceSquared * 42.0);
+		float bloom = exp(-distanceSquared * 7.0) * edge;
+		float reach = 0.78 + 0.22 * breath;
+		vec2 turned = vec2(offset.x + offset.y, offset.y - offset.x) * 0.7071;
+		float rays = ray(offset, reach) + ray(offset.yx, reach) + 0.5 * (ray(turned, 0.42) + ray(turned.yx, 0.42));
+		vec3 hot = mix(vColor, vec3(1.0), 0.8);
+		vec3 color = hot * (core * 1.5 + rays * 0.6 * edge) + vColor * (inner * 0.9 + rays * 0.5 * edge + bloom * (0.34 + 0.18 * breath));
+		gl_FragColor = vec4(color * vStrength, 1.0);
 	}
 `;
-
 export function createGlowMaterial(uniforms: CityUniforms): ShaderMaterial {
 	return new ShaderMaterial({
 		uniforms: { ...uniforms },

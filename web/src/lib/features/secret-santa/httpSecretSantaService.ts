@@ -71,6 +71,10 @@ export class HttpSecretSantaService implements SecretSantaService {
 		return (await this.#api.getJsonOrNull<SantaPairing[]>('/api/secret-santa/ring')) ?? [];
 	}
 
+	async getMatchesAsHost(): Promise<readonly SantaPairing[]> {
+		return this.#api.getJson<SantaPairing[]>('/api/admin/secret-santa/matches');
+	}
+
 	/**
 	 * Live updates: the draw ran (by the Host, or by the server on its date), the state or the date changed. The
 	 * message carries nothing, so listeners read the state (and this friend's own match) again from the API.

@@ -123,6 +123,7 @@ It listens on **http://localhost:5300**. Try http://localhost:5300/api/party in 
 | `GET /api/secret-santa/state` | Friend | `{ state, drawAt, drawBlockedReason, wishlistsLocked }`; `state` is `NotDrawn`, `Drawn` or `Revealed`. See "Secret Santa schedule" |
 | `GET /api/secret-santa/match` | Friend | `{ receiverSlug }`: who you buy for. 404 until the names are drawn (or if you joined after the draw) |
 | `GET /api/secret-santa/ring` | Friend | Every `{ giverSlug, receiverSlug }`, only once Revealed (404 before) |
+| `GET /api/admin/secret-santa/matches` | Host | Every `{ giverSlug, receiverSlug }` once drawn, before the reveal too |
 | `GET /api/wishlists/{slug}` | Friend | Your own wishlist, or your match's once drawn. Anyone else's is 403 |
 | `PUT /api/my/profile/color` | Friend | Set your own glow colour `{ color: "#rrggbb" }`. Answers `{ color, wasBrightened }` (a colour too dark to glow on black is brightened and saved). 400 for anything but `#rrggbb`; the TV gets 403. Sends `GuestsChanged` |
 | `POST /api/my/wishlist` | Friend | Add a wish `{ title, note?, priceHint? }` (201). 409 once the names are drawn |
