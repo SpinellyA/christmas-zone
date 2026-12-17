@@ -15,6 +15,8 @@ export const PARTY_HUB_EVENTS = {
 	potluckChanged: 'PotluckChanged',
 	/** To friends: a song was requested, hearted, un-hearted or played. Payload `{ songId }`. */
 	songsChanged: 'SongsChanged',
+	/** To friends: an activity idea was suggested, hearted, un-hearted or removed. No payload. */
+	activityIdeasChanged: 'ActivityIdeasChanged',
 	/**
 	 * To everyone (the TV too): someone was invited, edited or taken back, or joined for the first time.
 	 * Payload `{ slug }`, never a code or a link.

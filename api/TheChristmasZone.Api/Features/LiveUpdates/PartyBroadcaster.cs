@@ -30,6 +30,10 @@ public sealed class PartyBroadcaster(IHubContext<PartyHub> hub)
         hub.Clients.Group(PartyHubGroups.Friends)
             .SendAsync(PartyHubEvents.SongsChanged, new SongsChangedMessage(songId), ct);
 
+    /// <summary>The activity pool changed. No payload: pages read the ideas again.</summary>
+    public Task ActivityIdeasChangedAsync(CancellationToken ct) =>
+        hub.Clients.Group(PartyHubGroups.Friends).SendAsync(PartyHubEvents.ActivityIdeasChanged, ct);
+
     /// <summary>Only the slug of who changed (public anyway): never codes or invite links. Pages read the guest list again.</summary>
     public Task GuestsChangedAsync(string slug, CancellationToken ct) =>
         hub.Clients.Group(PartyHubGroups.Everyone)

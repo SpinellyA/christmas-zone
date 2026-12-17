@@ -6,6 +6,7 @@ import {
 } from '#lib/features/announcements/httpAnnouncementService.ts';
 import { HttpEventService } from '#lib/features/events/httpEventService.ts';
 import { HttpGameResultService } from '#lib/features/leaderboard/httpGameResultService.ts';
+import { HttpActivityIdeaService } from '#lib/features/activities/httpActivityIdeaService.ts';
 import { HttpPartyService } from '#lib/features/party/httpPartyService.ts';
 import { HttpParticipantService } from '#lib/features/participants/httpParticipantService.ts';
 import { HttpSongRequestService } from '#lib/features/playlist/httpSongRequestService.ts';
@@ -51,6 +52,7 @@ function apiServices() {
 		secretSanta: new HttpSecretSantaService(api),
 		potluck: new HttpPotluckService(api),
 		songs: new HttpSongRequestService(api),
+		activityIdeas: new HttpActivityIdeaService(api),
 		events: new HttpEventService(api),
 		party: new HttpPartyService(api),
 		tab: new HttpTabService(api)
@@ -64,6 +66,7 @@ const doNothing: LiveEventHandlers = {
 		SecretSantaChanged: () => {},
 		PotluckChanged: () => {},
 		SongsChanged: () => {},
+		ActivityIdeasChanged: () => {},
 		GuestsChanged: () => {},
 		ProgramChanged: () => {},
 		PartyChanged: () => {},
@@ -253,12 +256,14 @@ describe('liveEventHandlers: each hub message fires the hook its pages listen to
 		services.secretSanta.onStateChanged(() => fired.push('santa'));
 		services.potluck.onSeatsChanged(() => fired.push('potluck'));
 		services.songs.onQueueChanged(() => fired.push('songs'));
+		services.activityIdeas.onPoolChanged(() => fired.push('ideas'));
 
 		hub.emit(PARTY_HUB_EVENTS.secretSantaChanged);
 		hub.emit(PARTY_HUB_EVENTS.potluckChanged, { slotId: 's1' });
 		hub.emit(PARTY_HUB_EVENTS.songsChanged, { songId: 'x' });
+		hub.emit(PARTY_HUB_EVENTS.activityIdeasChanged);
 
-		expect(fired).toEqual(['santa', 'potluck', 'songs']);
+		expect(fired).toEqual(['santa', 'potluck', 'songs', 'ideas']);
 	});
 
 	it('someone joining (GuestsChanged) tells the guest list, crew, Admin and TV wall to read the list again', async () => {
@@ -281,6 +286,7 @@ describe('liveEventHandlers: each hub message fires the hook its pages listen to
 		services.secretSanta.onStateChanged(() => fired.push('santa'));
 		services.potluck.onSeatsChanged(() => fired.push('potluck'));
 		services.songs.onQueueChanged(() => fired.push('songs'));
+		services.activityIdeas.onPoolChanged(() => fired.push('ideas'));
 		services.participants.onChanged(() => fired.push('guests'));
 		services.events.onChanged(() => fired.push('program'));
 		services.party.onChanged(() => fired.push('party'));
@@ -290,6 +296,7 @@ describe('liveEventHandlers: each hub message fires the hook its pages listen to
 
 		expect([...new Set(fired)].sort()).toEqual([
 			'guests',
+			'ideas',
 			'party',
 			'potluck',
 			'program',

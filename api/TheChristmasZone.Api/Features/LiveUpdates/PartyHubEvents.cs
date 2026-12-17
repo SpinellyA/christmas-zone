@@ -21,6 +21,9 @@ public static class PartyHubEvents
     /// <summary>To friends: a song was requested, hearted, un-hearted or played. Payload <see cref="SongsChangedMessage"/>.</summary>
     public const string SongsChanged = "SongsChanged";
 
+    /// <summary>To friends: an activity idea was suggested, hearted, un-hearted or removed. No payload.</summary>
+    public const string ActivityIdeasChanged = "ActivityIdeasChanged";
+
     /// <summary>
     /// To everyone (TV too): the guest list changed, because an invite was created, edited or removed, or someone joined.
     /// Payload <see cref="GuestsChangedMessage"/>.

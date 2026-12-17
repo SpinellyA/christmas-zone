@@ -16,6 +16,7 @@ export interface LiveTargets {
 	readonly secretSanta: Refetchable;
 	readonly potluck: Refetchable;
 	readonly songs: Refetchable;
+	readonly activityIdeas: Refetchable;
 	readonly events: Refetchable;
 	readonly party: Refetchable;
 	readonly tab: Refetchable;
@@ -43,6 +44,7 @@ export function liveEventHandlers(targets: LiveTargets): LiveEventHandlers {
 		[PARTY_HUB_EVENTS.secretSantaChanged]: () => targets.secretSanta.receiveRemoteChange(),
 		[PARTY_HUB_EVENTS.potluckChanged]: () => targets.potluck.receiveRemoteChange(),
 		[PARTY_HUB_EVENTS.songsChanged]: () => targets.songs.receiveRemoteChange(),
+		[PARTY_HUB_EVENTS.activityIdeasChanged]: () => targets.activityIdeas.receiveRemoteChange(),
 		[PARTY_HUB_EVENTS.programChanged]: () => targets.events.receiveRemoteChange(),
 		// Events are stored relative to the party's start, so their times moved too.
 		[PARTY_HUB_EVENTS.partyChanged]: () => {

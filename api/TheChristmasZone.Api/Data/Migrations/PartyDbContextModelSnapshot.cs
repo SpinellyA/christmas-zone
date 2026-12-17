@@ -23,6 +23,51 @@ namespace TheChristmasZone.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("TheChristmasZone.Api.Features.Activities.ActivityIdea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("SuggestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SuggestedById")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SuggestedById");
+
+                    b.ToTable("ActivityIdeas");
+                });
+
+            modelBuilder.Entity("TheChristmasZone.Api.Features.Activities.ActivityIdeaVote", b =>
+                {
+                    b.Property<Guid>("ActivityIdeaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ParticipantId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ActivityIdeaId", "ParticipantId");
+
+                    b.HasIndex("ParticipantId");
+
+                    b.ToTable("ActivityIdeaVotes");
+                });
+
             modelBuilder.Entity("TheChristmasZone.Api.Features.Announcements.Announcement", b =>
                 {
                     b.Property<Guid>("Id")
@@ -720,6 +765,36 @@ namespace TheChristmasZone.Api.Data.Migrations
                     b.ToTable("TabEntries");
                 });
 
+            modelBuilder.Entity("TheChristmasZone.Api.Features.Activities.ActivityIdea", b =>
+                {
+                    b.HasOne("TheChristmasZone.Api.Features.Participants.Participant", "SuggestedBy")
+                        .WithMany()
+                        .HasForeignKey("SuggestedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SuggestedBy");
+                });
+
+            modelBuilder.Entity("TheChristmasZone.Api.Features.Activities.ActivityIdeaVote", b =>
+                {
+                    b.HasOne("TheChristmasZone.Api.Features.Activities.ActivityIdea", "ActivityIdea")
+                        .WithMany("Votes")
+                        .HasForeignKey("ActivityIdeaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TheChristmasZone.Api.Features.Participants.Participant", "Participant")
+                        .WithMany()
+                        .HasForeignKey("ParticipantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ActivityIdea");
+
+                    b.Navigation("Participant");
+                });
+
             modelBuilder.Entity("TheChristmasZone.Api.Features.Announcements.Announcement", b =>
                 {
                     b.HasOne("TheChristmasZone.Api.Features.Participants.Participant", "Author")
@@ -974,6 +1049,11 @@ namespace TheChristmasZone.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Participant");
+                });
+
+            modelBuilder.Entity("TheChristmasZone.Api.Features.Activities.ActivityIdea", b =>
+                {
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("TheChristmasZone.Api.Features.Events.PartyEvent", b =>

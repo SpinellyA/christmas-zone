@@ -29,6 +29,7 @@ export const navItems: readonly NavItem[] = [
 	page('Participants', 'People', '/participants', 'users', 'TheNight'),
 	page('Location', 'Location', '/location', 'map-pin', 'GettingThere'),
 	page('Info & FAQ', 'Info', '/info', 'help', 'GettingThere'),
+	page('Activity ideas', 'Ideas', '/ideas', 'sparkles', 'Extras'),
 	page('Potluck', 'Potluck', '/potluck', 'utensils', 'Extras'),
 	page('The Tab', 'Tab', '/tab', 'receipt', 'Extras'),
 	page('Song requests', 'Songs', '/playlist', 'music', 'Extras'),

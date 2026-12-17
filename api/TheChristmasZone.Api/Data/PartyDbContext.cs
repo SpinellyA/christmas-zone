@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TheChristmasZone.Api.Features.Activities;
 using TheChristmasZone.Api.Features.Announcements;
 using TheChristmasZone.Api.Features.Awards;
 using TheChristmasZone.Api.Features.Brackets;
@@ -43,12 +44,15 @@ public sealed class PartyDbContext(DbContextOptions<PartyDbContext> options) : D
     public DbSet<TabEntry> TabEntries => Set<TabEntry>();
     public DbSet<SongRequest> SongRequests => Set<SongRequest>();
     public DbSet<SongVote> SongVotes => Set<SongVote>();
+    public DbSet<ActivityIdea> ActivityIdeas => Set<ActivityIdea>();
+    public DbSet<ActivityIdeaVote> ActivityIdeaVotes => Set<ActivityIdeaVote>();
     public DbSet<Award> Awards => Set<Award>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Enums are stored by name ("Meal", not 0), so the tables read well
         // and reordering an enum can never change what old rows mean.
+        configurationBuilder.Properties<ActivityKind>().HaveConversion<string>();
         configurationBuilder.Properties<EventType>().HaveConversion<string>();
         configurationBuilder.Properties<EventFormat>().HaveConversion<string>();
         configurationBuilder.Properties<EventScoring>().HaveConversion<string>();

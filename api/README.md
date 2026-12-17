@@ -141,6 +141,10 @@ It listens on **http://localhost:5300**. Try http://localhost:5300/api/party in 
 | `DELETE /api/potluck/seats/{id}` | Friend | Remove a seat (204): its opener while unclaimed, or the Host. 403 otherwise; 409 for a claimed seat while locked |
 | `GET /api/tab` | Friend (not the TV) | The Tab. See "Potluck and The Tab" |
 | `PUT /api/tab/me` | Friend | `{ agreed, tankAmount }`: agree and/or tank |
+| `GET /api/activity-ideas` | Friend | The activity pool: `{ id, title, kind, details, suggestedBySlug, voterSlugs }`, most hearts first |
+| `POST /api/activity-ideas` | Friend | Suggest one `{ title, kind, details? }` (201); `kind` is `Game`, `Event` or `Other`. It gets your heart |
+| `PUT /api/activity-ideas/{id}/vote`, `DELETE ...` | Friend | Heart an idea (once per person), or take your heart back |
+| `DELETE /api/activity-ideas/{id}` | Friend | Remove your own idea (204); the Host can remove any. 403 otherwise |
 | `GET /api/songs` | Friend | The request queue: unplayed first, most hearts first |
 | `POST /api/songs` | Friend | Ask for a song `{ title, artist }` (201); it gets your heart |
 | `PUT /api/songs/{id}/vote` | Friend | Heart a song (once per person: twice still counts once). 409 once played |
@@ -321,6 +325,7 @@ Open pages stay connected to one SignalR hub at **`/hubs/party`** and hear when 
 | `ProgramChanged` | `{ slug }` (null after a reorder) | everyone (TV too) | an event added, edited, removed or reordered, a bracket's entrants or a match |
 | `PartyChanged` | nothing | everyone (TV too) | the party dates or the draw date (re-read `/api/party` and `/api/events`) |
 | `TabChanged` | nothing (never an amount) | friends | every potluck change but opening a seat, a tank or agreement, a paid mark, the lock |
+| `ActivityIdeasChanged` | none | friends | an idea suggested, hearted, un-hearted or removed |
 | `SongsChanged` | `{ songId }` | friends | a request, a heart, a heart taken back, "played" |
 | `GuestsChanged` | `{ slug }` (never a code or link) | everyone (TV too) | an invite created, edited or taken back, someone joining for the first time, someone changing their colour, and the Host changing someone's location (never with coordinates) |
 

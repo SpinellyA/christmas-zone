@@ -72,6 +72,9 @@
 ## Swapping Secret Santa matches (built 2026-12-17)
 - **Two friends can trade who they buy for:** one asks, the other accepts. It only works if nobody ends up with themselves and no two people end up with each other. (Take: good for people stuck on a match. The catch is secrecy, so the sender is never told that a swap can't work, only that it didn't happen. Each swap does tell two more people who has whom, and it needs at least 6 people in the draw.)
 
+## Activity pool (built 2026-12-17)
+- **Friends suggest what to do at the party:** a name, a kind (Game, Event or Something else) and optional details, on its own page. Others heart the ones they like; the author or the Host can remove one. (Take: hearts make it useful, because the Host sees what people would really join instead of a long wish list. It stays separate from the program on purpose: the Host still adds the real event by hand. A "put it on the program" button is worth adding only if that gets annoying.)
+
 ## Confirmed facts
 - **Date:** Saturday, Dec 26, 2026, 7:00 PM PHT. End time "we'll see" (midnight to ~3 AM); the site treats the party as live until 3 AM. Change it in `web/src/lib/features/party/partyNight.ts`; everything else follows.
 - **Venue:** The TCZ House @ Plaza Housing, Busay (Cebu City).

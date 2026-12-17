@@ -8,6 +8,9 @@
  * With the API, `liveUpdates` also keeps a SignalR connection open, so other people's changes show up live.
  */
 import { building } from '$app/env';
+import type { ActivityIdeaService } from '#lib/features/activities/activityIdeaService.ts';
+import { HttpActivityIdeaService } from '#lib/features/activities/httpActivityIdeaService.ts';
+import { InMemoryActivityIdeaService } from '#lib/features/activities/inMemoryActivityIdeaService.ts';
 import type { AnnouncementService } from '#lib/features/announcements/announcementService.ts';
 import { AnnouncementSimulator } from '#lib/features/announcements/announcementSimulator.ts';
 import { HttpAnnouncementService } from '#lib/features/announcements/httpAnnouncementService.ts';
@@ -178,6 +181,7 @@ const live = api
 			secretSanta: new HttpSecretSantaService(api),
 			potluck: new HttpPotluckService(api),
 			songs: new HttpSongRequestService(api),
+			activityIdeas: new HttpActivityIdeaService(api),
 			events: new HttpEventService(api),
 			party: new HttpPartyService(api),
 			tab: new HttpTabService(api)
@@ -220,6 +224,8 @@ export const potluckService: PotluckService = live?.potluck ?? mock!.potluck;
 export const tabService: TabService = live?.tab ?? mock!.tab;
 export const songRequestService: SongRequestService =
 	live?.songs ?? new InMemorySongRequestService();
+export const activityIdeaService: ActivityIdeaService =
+	live?.activityIdeas ?? new InMemoryActivityIdeaService();
 
 /**
  * With the API, the live-update connection (SignalR) that keeps open pages current: the program, results, news,

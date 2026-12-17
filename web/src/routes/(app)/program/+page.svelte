@@ -42,4 +42,13 @@
 	{:else}
 		<EventTimeline {events} {snapshot} people={data.people} />
 	{/if}
+
+	<p class="program-ideas">Missing something? <a href="/ideas">Add it to the activity ideas</a>.</p>
 </div>
+
+<style>
+	.program-ideas {
+		margin: 40px 0 0;
+		color: var(--tcz-text-soft);
+	}
+</style>
