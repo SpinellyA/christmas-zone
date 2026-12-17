@@ -9,6 +9,10 @@ public static class SecretSantaPairingRules
     public static bool NobodyDrawsThemselves(IReadOnlyList<GiftPair> pairs) =>
         pairs.All(pair => pair.GiverSlug != pair.ReceiverSlug);
 
+    /// <summary>No two people buy for each other (a loop of two would give both Santas away).</summary>
+    public static bool NobodyTradesGifts(IReadOnlyList<GiftPair> pairs) =>
+        !pairs.Any(pair => pairs.Contains(new GiftPair(pair.ReceiverSlug, pair.GiverSlug)));
+
     public static bool EveryoneGivesOnce(IReadOnlyList<GiftPair> pairs, IReadOnlyList<string> participantSlugs) =>
         HasEachExactlyOnce(pairs.Select(pair => pair.GiverSlug).ToList(), participantSlugs);
 

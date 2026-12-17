@@ -18,8 +18,16 @@ export function santaNudgeFor(
 	phase: PartyPhase,
 	state: SecretSantaState,
 	hasEmptyWishlist: boolean,
-	party: PartyDetails
+	party: PartyDetails,
+	hasSwapRequest = false
 ): SantaNudge {
+	if (state === 'Drawn' && hasSwapRequest) {
+		return {
+			headline: 'Someone wants to swap matches.',
+			body: 'Take a look and give them an answer.',
+			isHighlighted: true
+		};
+	}
 	if (state === 'Revealed') {
 		return {
 			headline: 'The gifts are out.',

@@ -63,9 +63,12 @@ import { HttpPotluckService } from '#lib/features/potluck/httpPotluckService.ts'
 import { InMemoryPotluckService } from '#lib/features/potluck/inMemoryPotluckService.ts';
 import type { PotluckService } from '#lib/features/potluck/potluckService.ts';
 import { HttpSecretSantaService } from '#lib/features/secret-santa/httpSecretSantaService.ts';
+import { HttpSantaSwapService } from '#lib/features/secret-santa/httpSantaSwapService.ts';
 import { HttpWishlistService } from '#lib/features/secret-santa/httpWishlistService.ts';
 import { InMemorySecretSantaService } from '#lib/features/secret-santa/inMemorySecretSantaService.ts';
+import { InMemorySantaSwapService } from '#lib/features/secret-santa/inMemorySantaSwapService.ts';
 import { InMemoryWishlistService } from '#lib/features/secret-santa/inMemoryWishlistService.ts';
+import type { SantaSwapService } from '#lib/features/secret-santa/santaSwapService.ts';
 import type { SecretSantaService } from '#lib/features/secret-santa/secretSantaService.ts';
 import type { WishlistService } from '#lib/features/secret-santa/wishlistService.ts';
 import { HttpTabService } from '#lib/features/tab/httpTabService.ts';
@@ -203,6 +206,10 @@ export const venueService: VenueService =
 // The personal features: with the API, every change is made as the signed-in friend (the API reads who
 // from the session token), and the Admin tools need the Host.
 export const secretSantaService: SecretSantaService = live?.secretSanta ?? mock!.secretSanta;
+export const santaSwapService: SantaSwapService =
+	api && live
+		? new HttpSantaSwapService(api, () => live.secretSanta.receiveRemoteChange())
+		: new InMemorySantaSwapService(mock!.secretSanta);
 export const wishlistService: WishlistService = api
 	? new HttpWishlistService(api)
 	: mock!.wishlists;

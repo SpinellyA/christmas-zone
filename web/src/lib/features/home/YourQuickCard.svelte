@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { liveClock, viewerSession } from '#lib/app/appState.svelte.ts';
-	import { secretSantaService, wishlistService } from '#lib/app/services.ts';
+	import { santaSwapService, secretSantaService, wishlistService } from '#lib/app/services.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import type { PartyDetails } from '#lib/features/party/partyDetails.ts';
 	import { partyPhaseAt } from '#lib/features/party/partyPhase.ts';
@@ -20,12 +20,13 @@
 
 	let santaState: SecretSantaState | null = $state(null);
 	let hasEmptyWishlist = $state(false);
+	let hasSwapRequest = $state(false);
 
 	const viewer = $derived(viewerSession.viewer);
 	const nudge = $derived(
 		santaState === null
 			? null
-			: santaNudgeFor(partyPhaseAt(liveClock.now, party), santaState, hasEmptyWishlist, party)
+			: santaNudgeFor(partyPhaseAt(liveClock.now, party), santaState, hasEmptyWishlist, party, hasSwapRequest)
 	);
 
 	$effect(() => {
@@ -37,6 +38,7 @@
 		}
 		const refresh = async () => {
 			santaState = await secretSantaService.getState();
+			hasSwapRequest = (await santaSwapService.getMine(slug)).incoming.length > 0;
 			hasEmptyWishlist = (await wishlistService.get(slug)).length === 0;
 		};
 		refresh();

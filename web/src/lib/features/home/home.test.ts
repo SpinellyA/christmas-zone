@@ -140,6 +140,11 @@ describe('lineupMomentsFrom', () => {
 	});
 });
 describe('santaNudgeFor', () => {
+	it('a waiting swap request comes first while the names are drawn', () => {
+		expect(santaNudgeFor('Before', 'Drawn', false, partySeed, true).headline).toBe('Someone wants to swap matches.');
+		expect(santaNudgeFor('After', 'Revealed', false, partySeed, true).headline).toBe('The gifts are out.');
+	});
+
 	it('before the draw it names the draw date from the party details', () => {
 		const nudge = santaNudgeFor('Before', 'NotDrawn', false, partySeed);
 

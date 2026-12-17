@@ -9,6 +9,8 @@ import {
 	DRAW_NEEDS_THREE,
 	type SantaStatus
 } from './santaStatus.ts';
+import type { SantaPairing } from './santaPairing.ts';
+import { swapReceivers } from './santaSwapRules.ts';
 import type { SecretSantaService } from './secretSantaService.ts';
 import type { SecretSantaState } from './secretSantaState.ts';
 import { secretSantaSeed } from './secretSantaSeed.ts';
@@ -35,6 +37,9 @@ export class InMemorySecretSantaService implements SecretSantaService {
 	#override: SecretSantaState | null = null;
 	/** Names have been drawn at some point (by the schedule or the Host), so there are matches to show. */
 	#hasEverDrawn = false;
+	/** The demo ring, plus any swaps since the last draw. */
+	#pairs: readonly SantaPairing[] = secretSantaSeed;
+	#drawNumber = 1;
 	readonly #deps: InMemorySantaDependencies;
 	readonly #stateChanged = new EventSource();
 
@@ -45,6 +50,26 @@ export class InMemorySecretSantaService implements SecretSantaService {
 
 	get drawAt(): Instant {
 		return this.#drawAt;
+	}
+
+	/** Who has whom, for the mock swap service. */
+	get pairs(): readonly SantaPairing[] {
+		return this.#pairs;
+	}
+
+	/** Goes up with every new draw, so old swap requests can be told apart. */
+	get drawNumber(): number {
+		return this.#drawNumber;
+	}
+
+	/** Two friends swapped matches. The swap service checked that it's allowed. */
+	swap(firstSlug: string, secondSlug: string) {
+		this.#pairs = swapReceivers(this.#pairs, firstSlug, secondSlug);
+		this.announceChange();
+	}
+
+	announceChange() {
+		this.#stateChanged.raise();
 	}
 
 	async getStatus(): Promise<SantaStatus> {
@@ -81,6 +106,8 @@ export class InMemorySecretSantaService implements SecretSantaService {
 		}
 		this.#hasEverDrawn = true;
 		this.#override = 'Drawn';
+		this.#pairs = secretSantaSeed;
+		this.#drawNumber++;
 		this.#stateChanged.raise();
 	}
 
@@ -102,17 +129,17 @@ export class InMemorySecretSantaService implements SecretSantaService {
 		if ((await this.getState()) === 'NotDrawn') {
 			return null;
 		}
-		return secretSantaSeed.find((pair) => pair.giverSlug === giverSlug)?.receiverSlug ?? null;
+		return this.#pairs.find((pair) => pair.giverSlug === giverSlug)?.receiverSlug ?? null;
 	}
 
 	async getPairings() {
-		return (await this.getState()) === 'Revealed' ? secretSantaSeed : [];
+		return (await this.getState()) === 'Revealed' ? this.#pairs : [];
 	}
 
 	async getMatchesAsHost() {
 		// Reading the state first lets the schedule run the draw if it's due.
 		const state = await this.getState();
-		return state !== 'NotDrawn' || this.#hasEverDrawn ? secretSantaSeed : [];
+		return state !== 'NotDrawn' || this.#hasEverDrawn ? this.#pairs : [];
 	}
 
 	onStateChanged(listener: () => void) {

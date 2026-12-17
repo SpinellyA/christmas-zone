@@ -6,6 +6,12 @@ export function nobodyDrawsThemselves(pairings: readonly SantaPairing[]): boolea
 	return pairings.every((pair) => pair.giverSlug !== pair.receiverSlug);
 }
 
+/** No two people buy for each other (a loop of two would give both Santas away). */
+export function nobodyTradesGifts(pairings: readonly SantaPairing[]): boolean {
+	const receiverOf = new Map(pairings.map((pair) => [pair.giverSlug, pair.receiverSlug]));
+	return pairings.every((pair) => receiverOf.get(pair.receiverSlug) !== pair.giverSlug);
+}
+
 export function everyoneGivesOnce(
 	pairings: readonly SantaPairing[],
 	participantSlugs: readonly string[]

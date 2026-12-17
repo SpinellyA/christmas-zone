@@ -647,6 +647,31 @@ namespace TheChristmasZone.Api.Data.Migrations
                     b.ToTable("SantaPairings");
                 });
 
+            modelBuilder.Entity("TheChristmasZone.Api.Features.SecretSanta.SantaSwapRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RecipientId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipientId");
+
+                    b.HasIndex("SenderId")
+                        .IsUnique();
+
+                    b.ToTable("SantaSwapRequests");
+                });
+
             modelBuilder.Entity("TheChristmasZone.Api.Features.SecretSanta.WishlistItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -908,6 +933,25 @@ namespace TheChristmasZone.Api.Data.Migrations
                     b.Navigation("Giver");
 
                     b.Navigation("Receiver");
+                });
+
+            modelBuilder.Entity("TheChristmasZone.Api.Features.SecretSanta.SantaSwapRequest", b =>
+                {
+                    b.HasOne("TheChristmasZone.Api.Features.Participants.Participant", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TheChristmasZone.Api.Features.Participants.Participant", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Sender");
                 });
 
             modelBuilder.Entity("TheChristmasZone.Api.Features.SecretSanta.WishlistItem", b =>

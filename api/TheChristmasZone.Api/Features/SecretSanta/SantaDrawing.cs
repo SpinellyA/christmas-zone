@@ -32,7 +32,9 @@ public static class SantaDrawing
 
         // The old pairs go first, in the same transaction, because a giver (or receiver) can only appear once.
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await SantaDrawLock.TakeAsync(db, ct);
         await db.SantaPairings.ExecuteDeleteAsync(ct);
+        await db.SantaSwapRequests.ExecuteDeleteAsync(ct); // they were about the old matches
         db.SantaPairings.AddRange(ring.Select(pair => new SantaPairing
         {
             Giver = participantsBySlug[pair.GiverSlug],

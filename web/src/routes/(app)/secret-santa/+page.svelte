@@ -6,8 +6,8 @@
 	The draw happens by itself on its date (the server's schedule), and the page flips over live when it does.
 -->
 <script lang="ts">
-	import { liveClock, liveParty, toasts, viewerSession } from '#lib/app/appState.svelte.ts';
-	import { areDemoToolsEnabled, secretSantaService, wishlistService } from '#lib/app/services.ts';
+	import { liveClock, liveParty, santaRevealMemory, toasts, viewerSession } from '#lib/app/appState.svelte.ts';
+	import { areDemoToolsEnabled, santaSwapService, secretSantaService, wishlistService } from '#lib/app/services.ts';
 	import ChipGroup from '#lib/components/ChipGroup.svelte';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import NightCountdown from '#lib/components/NightCountdown.svelte';
@@ -18,6 +18,9 @@
 	import { drawLineFor, santaSignpostFor, santaTitleFor } from '#lib/features/secret-santa/santaPageText.ts';
 	import SantaRing from '#lib/features/secret-santa/SantaRing.svelte';
 	import SantaSealedCard from '#lib/features/secret-santa/SantaSealedCard.svelte';
+	import SantaSwapAsk from '#lib/features/secret-santa/SantaSwapAsk.svelte';
+	import SantaSwapNews from '#lib/features/secret-santa/SantaSwapNews.svelte';
+	import { NO_SWAPS, type SantaSwaps } from '#lib/features/secret-santa/santaSwaps.ts';
 	import type { SantaStatus } from '#lib/features/secret-santa/santaStatus.ts';
 	import { giftLoops } from '#lib/features/secret-santa/secretSantaPairingRules.ts';
 	import { secretSantaStates, type SecretSantaState } from '#lib/features/secret-santa/secretSantaState.ts';
@@ -32,6 +35,7 @@
 	let status = $state<SantaStatus | null>(null);
 	let match: Participant | null = $state(null);
 	let matchWishlist: readonly WishlistItem[] = $state([]);
+	let swaps = $state.raw<SantaSwaps>(NO_SWAPS);
 	let loops: string[][] = $state([]);
 
 	const viewer = $derived(viewerSession.viewer);
@@ -43,9 +47,16 @@
 		label: option.label
 	}));
 
+	const tagOf = (slug: string) => data.people.get(slug)?.tag ?? slug;
+
 	async function refresh(viewerSlug: string | undefined) {
 		const current = await secretSantaService.getStatus();
 		const matchSlug = viewerSlug ? await secretSantaService.getReceiverSlug(viewerSlug) : null;
+		swaps = viewerSlug ? await santaSwapService.getMine(viewerSlug) : NO_SWAPS;
+		// A swap (or redraw) gave you someone new: the card goes face down again, so you get to turn it over.
+		if (match && match.slug !== matchSlug) {
+			santaRevealMemory.isRevealed = false;
+		}
 		match = matchSlug ? (data.people.get(matchSlug) ?? null) : null;
 		matchWishlist = matchSlug ? await wishlistService.get(matchSlug) : [];
 		// The full draw is only loaded once it's been revealed to everyone.
@@ -122,9 +133,13 @@
 					{/if}
 					{@render practicalBits(status.drawAt)}
 				{:else if drawState === 'Drawn' && match}
-					<MatchStage {match} wishlist={matchWishlist}>
-						{@render practicalBits(status.drawAt)}
-					</MatchStage>
+					<SantaSwapNews {swaps} viewerSlug={viewer.slug} {tagOf} />
+					<!-- Keyed, so a new match gets a fresh, face-down card. -->
+					{#key match.slug}
+						<MatchStage {match} wishlist={matchWishlist}>
+							{@render practicalBits(status.drawAt)}
+						</MatchStage>
+					{/key}
 				{:else}
 					{#if drawState === 'Drawn'}
 						<p class="santa-lede">You're not in this draw. Ask the Host if that's a surprise.</p>
@@ -164,6 +179,13 @@
 				<div>
 					<WishlistEditor participantSlug={viewer.slug} isLocked={status.wishlistsLocked} />
 				</div>
+			</section>
+		{/if}
+
+		{#if swaps.canAsk.length > 0}
+			<section class="chapter chapter--split" aria-labelledby="swap-matches">
+				<h2 id="swap-matches" class="chapter-title">Swap matches</h2>
+				<SantaSwapAsk {swaps} viewerSlug={viewer.slug} {tagOf} />
 			</section>
 		{/if}
 

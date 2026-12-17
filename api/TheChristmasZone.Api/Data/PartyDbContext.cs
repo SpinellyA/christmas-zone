@@ -37,6 +37,7 @@ public sealed class PartyDbContext(DbContextOptions<PartyDbContext> options) : D
     public DbSet<BracketMatchWinner> BracketMatchWinners => Set<BracketMatchWinner>();
     public DbSet<Announcement> Announcements => Set<Announcement>();
     public DbSet<SantaPairing> SantaPairings => Set<SantaPairing>();
+    public DbSet<SantaSwapRequest> SantaSwapRequests => Set<SantaSwapRequest>();
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
     public DbSet<PotluckSlot> PotluckSlots => Set<PotluckSlot>();
     public DbSet<TabEntry> TabEntries => Set<TabEntry>();
@@ -53,6 +54,7 @@ public sealed class PartyDbContext(DbContextOptions<PartyDbContext> options) : D
         configurationBuilder.Properties<EventScoring>().HaveConversion<string>();
         configurationBuilder.Properties<AnnouncementTag>().HaveConversion<string>();
         configurationBuilder.Properties<SecretSantaState>().HaveConversion<string>();
+        configurationBuilder.Properties<SantaSwapStatus>().HaveConversion<string>();
         configurationBuilder.Properties<ParticipantStatus>().HaveConversion<string>();
     }
 

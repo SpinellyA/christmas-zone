@@ -123,6 +123,10 @@ It listens on **http://localhost:5300**. Try http://localhost:5300/api/party in 
 | `GET /api/secret-santa/state` | Friend | `{ state, drawAt, drawBlockedReason, wishlistsLocked }`; `state` is `NotDrawn`, `Drawn` or `Revealed`. See "Secret Santa schedule" |
 | `GET /api/secret-santa/match` | Friend | `{ receiverSlug }`: who you buy for. 404 until the names are drawn (or if you joined after the draw) |
 | `GET /api/secret-santa/ring` | Friend | Every `{ giverSlug, receiverSlug }`, only once Revealed (404 before) |
+| `GET /api/secret-santa/swaps` | Friend | `{ canAsk, outgoing, incoming, swappedWithSlug }`: your side of any match swaps. See "Swapping matches" |
+| `POST /api/secret-santa/swaps` | Friend | `{ recipientSlug }`: asks them to swap. One waiting request at a time (409) |
+| `POST /api/secret-santa/swaps/{id}/accept`, `.../decline` | Friend | Answers a request sent to you. Accepting exchanges the matches; 409 if it would break the draw |
+| `DELETE /api/secret-santa/swaps/{id}` | Friend | Takes back (or clears) your own request |
 | `GET /api/admin/secret-santa/matches` | Host | Every `{ giverSlug, receiverSlug }` once drawn, before the reveal too |
 | `GET /api/wishlists/{slug}` | Friend | Your own wishlist, or your match's once drawn. Anyone else's is 403 |
 | `PUT /api/my/profile/color` | Friend | Set your own glow colour `{ color: "#rrggbb" }`. Answers `{ color, wasBrightened }` (a colour too dark to glow on black is brightened and saved). 400 for anything but `#rrggbb`; the TV gets 403. Sends `GuestsChanged` |
@@ -371,6 +375,13 @@ Example: seats Lechon ₱6,000 (Bea) and Ice ₱400 (Dex) on the tab, five frien
 - When the **Gift exchange event starts**, it sets `Revealed`.
 - Each step happens once per draw date / exchange start (remembered in `PartyDetails.AutoDrawHandledFor` / `AutoRevealHandledFor`), so restarts never redraw and the job never fights the Host: if the Host hides the ring again, it stays hidden. A new draw date or a moved exchange arms that step again.
 - The Host can still "draw now" (`POST /api/admin/secret-santa/draw`, also locks wishlists) and redraw to take in late joiners (refused once Revealed), and set the state by hand.
+
+### Swapping matches
+
+Two friends can trade who they're buying for, while the state is `Drawn`. One asks, the other accepts, and the server tries the swap first (`SantaSwapRules`): afterwards **nobody may buy for themselves and no two people may buy for each other**. In a single ring that rules out the two people on either side of you, so it takes at least 6 people for any swap to work.
+
+A sender is never told that a swap couldn't work, because the reason would point at their Secret Santa. The request goes out anyway, the person asked sees that it can't be accepted, and a "no" looks the same either way. A redraw clears all requests.
+
 ### Production settings
 
 > **⚠ Never reuse the values in `appsettings.Development.json` or `compose.yaml` anywhere real.** They're committed on

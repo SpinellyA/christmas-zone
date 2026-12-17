@@ -69,6 +69,9 @@
 - **The Tab** (the shared bill): the total of claimed, non-waived seat prices, split evenly among everyone who's joined. **Tank** = choose to pay a set amount (at least your fair share), and the rest splits among the others. **Net it out:** your number is your share minus what you already spent on non-waived dishes; positive means you pay the Host's pot, negative means the Host pays you back. Friends mark **Agreed**, and the Host marks **Paid**. (Take: netting gives everyone one honest number. Agreements should be flagged if the total changes afterwards, and the Host should be able to lock the tab before collecting.)
 - **Dates the Host controls:** the party's date, start and end (the countdown and the whole program follow), and the **Secret Santa draw date**. Before it, everyone writes wishlists; at that moment the server draws automatically among the joined people and wishlists lock. The gift ring is revealed when the Gift exchange event starts.
 
+## Swapping Secret Santa matches (built 2026-12-17)
+- **Two friends can trade who they buy for:** one asks, the other accepts. It only works if nobody ends up with themselves and no two people end up with each other. (Take: good for people stuck on a match. The catch is secrecy, so the sender is never told that a swap can't work, only that it didn't happen. Each swap does tell two more people who has whom, and it needs at least 6 people in the draw.)
+
 ## Confirmed facts
 - **Date:** Saturday, Dec 26, 2026, 7:00 PM PHT. End time "we'll see" (midnight to ~3 AM); the site treats the party as live until 3 AM. Change it in `web/src/lib/features/party/partyNight.ts`; everything else follows.
 - **Venue:** The TCZ House @ Plaza Housing, Busay (Cebu City).
