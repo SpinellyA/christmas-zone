@@ -8,14 +8,20 @@ export interface ActivityIdea {
 	readonly kind: ActivityKind;
 	/** How it works or what it needs; can be empty. */
 	readonly details: string;
-	readonly suggestedBySlug: string;
-	readonly voterSlugs: readonly string[];
+	/** Null when they chose to stay anonymous (to everyone, the Host too). */
+	readonly suggestedBySlug: string | null;
+	readonly hearts: number;
+	/** Your heart is on it. */
+	readonly isHearted: boolean;
+	/** You suggested it. */
+	readonly isMine: boolean;
 }
 
 export interface NewActivityIdea {
 	readonly title: string;
 	readonly kind: ActivityKind;
 	readonly details: string;
+	readonly isAnonymous: boolean;
 }
 
 export const activityKinds: readonly { value: ActivityKind; label: string }[] = [
@@ -28,11 +34,7 @@ export function activityKindLabel(kind: ActivityKind): string {
 	return activityKinds.find((option) => option.value === kind)?.label ?? kind;
 }
 
-export function hasHearted(idea: ActivityIdea, viewerSlug: string | null): boolean {
-	return viewerSlug !== null && idea.voterSlugs.includes(viewerSlug);
-}
-
 /** Whoever suggested it can take it back, and the Host can remove any. */
-export function canRemoveIdea(idea: ActivityIdea, viewerSlug: string | null, isHost: boolean): boolean {
-	return isHost || idea.suggestedBySlug === viewerSlug;
+export function canRemoveIdea(idea: ActivityIdea, isHost: boolean): boolean {
+	return isHost || idea.isMine;
 }

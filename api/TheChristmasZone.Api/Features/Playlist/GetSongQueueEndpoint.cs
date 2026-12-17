@@ -1,5 +1,6 @@
 using FastEndpoints;
 using TheChristmasZone.Api.Data;
+using TheChristmasZone.Api.Shared.Security;
 
 namespace TheChristmasZone.Api.Features.Playlist;
 
@@ -12,5 +13,5 @@ public sealed class GetSongQueueEndpoint(PartyDbContext db) : EndpointWithoutReq
     }
 
     public override async Task HandleAsync(CancellationToken ct) =>
-        await Send.OkAsync(await SongQueue.LoadAsync(db, ct), ct);
+        await Send.OkAsync(await SongQueue.LoadAsync(db, SignedInFriend.SlugOf(User), ct), ct);
 }

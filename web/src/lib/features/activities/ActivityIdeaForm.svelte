@@ -2,6 +2,7 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import ChipGroup from '#lib/components/ChipGroup.svelte';
+	import LightSwitch from '#lib/components/LightSwitch.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { activityKinds, type ActivityKind, type NewActivityIdea } from './activityIdea.ts';
 
@@ -15,6 +16,7 @@
 	let title = $state('');
 	let kind: ActivityKind = $state('Game');
 	let details = $state('');
+	let isAnonymous = $state(false);
 	let isSaving = $state(false);
 
 	async function submit(event: SubmitEvent) {
@@ -23,9 +25,10 @@
 			return;
 		}
 		isSaving = true;
-		if (await onSuggest({ title, kind, details })) {
+		if (await onSuggest({ title, kind, details, isAnonymous })) {
 			title = '';
 			details = '';
+			isAnonymous = false;
 		}
 		isSaving = false;
 	}
@@ -41,6 +44,7 @@
 		multiline
 		maxlength={300}
 	/>
+	<LightSwitch label="Stay anonymous" hint="Nobody sees it's yours, not even the Host." bind:checked={isAnonymous} />
 	<div><Button type="submit" disabled={isSaving || title.trim() === ''}>Add idea</Button></div>
 </form>
 

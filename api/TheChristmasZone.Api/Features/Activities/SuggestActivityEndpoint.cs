@@ -29,6 +29,7 @@ public sealed class SuggestActivityEndpoint(PartyDbContext db, TimeProvider cloc
             Kind = request.Kind,
             Details = request.Details?.Trim() ?? "",
             SuggestedBy = me,
+            IsAnonymous = request.IsAnonymous,
             SuggestedAt = clock.GetUtcNow(),
             Votes = [new ActivityIdeaVote { Participant = me }]
         };
@@ -38,7 +39,6 @@ public sealed class SuggestActivityEndpoint(PartyDbContext db, TimeProvider cloc
         await live.ActivityIdeasChangedAsync(CancellationToken.None);
 
         await Send.ResponseAsync(
-            new ActivityIdeaResponse(idea.Id, idea.Title, idea.Kind, idea.Details, me.Slug, [me.Slug]),
-            StatusCodes.Status201Created, ct);
+            (await ActivityPool.FindAsync(db, idea.Id, mySlug, ct))!, StatusCodes.Status201Created, ct);
     }
 }

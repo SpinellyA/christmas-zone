@@ -1,16 +1,28 @@
 import { EventSource } from '#lib/shared/events/eventSource.ts';
 import { newId } from '#lib/shared/ids/newId.ts';
-import type { ActivityIdea, NewActivityIdea } from './activityIdea.ts';
+import type { NewActivityIdea } from './activityIdea.ts';
 import { activityIdeaSeed } from './activityIdeaSeed.ts';
 import type { ActivityIdeaService } from './activityIdeaService.ts';
+import type { StoredActivityIdea } from './storedActivityIdea.ts';
 
 /** The mock activity pool. Ideas stay in the order they were suggested; the pool is sorted when it's read. */
 export class InMemoryActivityIdeaService implements ActivityIdeaService {
-	#ideas: readonly ActivityIdea[] = activityIdeaSeed;
+	#ideas: readonly StoredActivityIdea[] = activityIdeaSeed;
 	readonly #poolChanged = new EventSource();
 
-	async getPool() {
-		return [...this.#ideas].sort((a, b) => b.voterSlugs.length - a.voterSlugs.length);
+	async getPool(viewerSlug: string) {
+		return this.#ideas
+			.map((idea) => ({
+				id: idea.id,
+				title: idea.title,
+				kind: idea.kind,
+				details: idea.details,
+				suggestedBySlug: idea.isAnonymous ? null : idea.authorSlug,
+				hearts: idea.voterSlugs.length,
+				isHearted: idea.voterSlugs.includes(viewerSlug),
+				isMine: idea.authorSlug === viewerSlug
+			}))
+			.sort((a, b) => b.hearts - a.hearts);
 	}
 
 	async suggest(idea: NewActivityIdea, viewerSlug: string) {
@@ -21,7 +33,8 @@ export class InMemoryActivityIdeaService implements ActivityIdeaService {
 				title: idea.title.trim(),
 				kind: idea.kind,
 				details: idea.details.trim(),
-				suggestedBySlug: viewerSlug,
+				isAnonymous: idea.isAnonymous,
+				authorSlug: viewerSlug,
 				voterSlugs: [viewerSlug]
 			}
 		]);
@@ -47,7 +60,7 @@ export class InMemoryActivityIdeaService implements ActivityIdeaService {
 		return this.#poolChanged.listen(listener);
 	}
 
-	#change(ideas: readonly ActivityIdea[]) {
+	#change(ideas: readonly StoredActivityIdea[]) {
 		this.#ideas = ideas;
 		this.#poolChanged.raise();
 	}

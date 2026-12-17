@@ -29,20 +29,6 @@ public sealed class PartyRulesTests
     }
 
     [Fact]
-    public void A_vote_counts_once_per_person()
-    {
-        Assert.True(SongVoteRules.ShouldAddVote(["tala", "bea"], "sky"));
-        Assert.False(SongVoteRules.ShouldAddVote(["tala", "bea", "sky"], "sky"));
-    }
-
-    [Fact]
-    public void You_can_only_take_back_a_vote_you_gave()
-    {
-        Assert.True(SongVoteRules.ShouldRemoveVote(["tala", "sky"], "sky"));
-        Assert.False(SongVoteRules.ShouldRemoveVote(["tala"], "sky"));
-    }
-
-    [Fact]
     public void Votes_on_a_played_song_are_final()
     {
         Assert.True(SongVoteRules.CanChangeVote(isPlayed: false));

@@ -20,15 +20,15 @@ public sealed class HeartActivityIdeaEndpoint(PartyDbContext db, PartyBroadcaste
 
     public override async Task HandleAsync(ActivityIdeaIdRequest request, CancellationToken ct)
     {
-        var idea = await ActivityPool.FindAsync(db, request.Id, ct);
+        var mySlug = SignedInFriend.SlugOf(User);
+        var idea = await ActivityPool.FindAsync(db, request.Id, mySlug, ct);
         if (idea is null)
         {
             await Send.NotFoundAsync(ct);
             return;
         }
 
-        var mySlug = SignedInFriend.SlugOf(User);
-        if (!idea.VoterSlugs.Contains(mySlug))
+        if (!idea.IsHearted)
         {
             var myId = await db.Participants.Where(person => person.Slug == mySlug).Select(person => person.Id).FirstAsync(ct);
             db.ActivityIdeaVotes.Add(new ActivityIdeaVote { ActivityIdeaId = idea.Id, ParticipantId = myId });
@@ -36,6 +36,6 @@ public sealed class HeartActivityIdeaEndpoint(PartyDbContext db, PartyBroadcaste
             await live.ActivityIdeasChangedAsync(CancellationToken.None);
         }
 
-        await Send.OkAsync((await ActivityPool.FindAsync(db, request.Id, ct))!, ct);
+        await Send.OkAsync((await ActivityPool.FindAsync(db, request.Id, mySlug, ct))!, ct);
     }
 }

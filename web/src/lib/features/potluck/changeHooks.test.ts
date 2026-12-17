@@ -23,8 +23,8 @@ describe('the mock potluck and song services tell their pages about changes', ()
 		let changes = 0;
 		songs.onQueueChanged(() => changes++);
 
-		await songs.request('Let It Snow', 'Traditional', 'mika');
-		const [first] = await songs.getQueue();
+		await songs.request({ title: 'Let It Snow', artist: 'Traditional', isAnonymous: false }, 'mika');
+		const [first] = await songs.getQueue('mika');
 		await songs.toggleVote(first.id, 'sky');
 		await songs.markPlayed(first.id);
 

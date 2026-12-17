@@ -21,6 +21,9 @@ public class ActivityIdea
     public int SuggestedById { get; set; }
     public Participant SuggestedBy { get; set; } = null!;
 
+    /// <summary>They asked to stay unnamed: nobody is told who suggested it, not even the Host.</summary>
+    public bool IsAnonymous { get; set; }
+
     /// <summary>When it was suggested (server clock). Breaks ties between ideas with the same hearts.</summary>
     public DateTimeOffset SuggestedAt { get; set; }
 

@@ -21,14 +21,15 @@ public sealed class RemoveActivityIdeaEndpoint(PartyDbContext db, PartyBroadcast
 
     public override async Task HandleAsync(ActivityIdeaIdRequest request, CancellationToken ct)
     {
-        var idea = await ActivityPool.FindAsync(db, request.Id, ct);
+        var mySlug = SignedInFriend.SlugOf(User);
+        var idea = await ActivityPool.FindAsync(db, request.Id, mySlug, ct);
         if (idea is null)
         {
             await Send.NotFoundAsync(ct);
             return;
         }
 
-        if (!User.IsInRole(PartyRoles.Host) && idea.SuggestedBySlug != SignedInFriend.SlugOf(User))
+        if (!User.IsInRole(PartyRoles.Host) && !idea.IsMine)
         {
             ThrowError(NotYours, StatusCodes.Status403Forbidden);
         }

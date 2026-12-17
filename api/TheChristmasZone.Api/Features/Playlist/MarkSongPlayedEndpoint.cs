@@ -29,6 +29,6 @@ public sealed class MarkSongPlayedEndpoint(PartyDbContext db, PartyBroadcaster l
         // It's saved, so tell the other friends' open pages even if this caller has already hung up (hence no ct).
         await live.SongsChangedAsync(request.Id, CancellationToken.None);
 
-        await Send.OkAsync((await SongQueue.FindAsync(db, request.Id, ct))!, ct);
+        await Send.OkAsync((await SongQueue.FindAsync(db, request.Id, SignedInFriend.SlugOf(User), ct))!, ct);
     }
 }

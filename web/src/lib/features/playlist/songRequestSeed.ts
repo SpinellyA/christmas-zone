@@ -1,14 +1,15 @@
 import { newId } from '#lib/shared/ids/newId.ts';
-import type { SongRequest } from './songRequest.ts';
+import type { StoredSongRequest } from './storedSongRequest.ts';
 
 /** A few traditional carols so the queue isn't empty. Titles only. */
-export function createSongRequestSeed(): SongRequest[] {
+export function createSongRequestSeed(): StoredSongRequest[] {
 	return [
 		{
 			id: newId(),
 			title: 'Deck the Halls',
 			artist: 'Traditional',
-			requestedBySlug: 'tala',
+			isAnonymous: false,
+			authorSlug: 'tala',
 			voterSlugs: new Set(['tala', 'bea', 'sam', 'toni']),
 			isPlayed: false
 		},
@@ -16,7 +17,8 @@ export function createSongRequestSeed(): SongRequest[] {
 			id: newId(),
 			title: 'Jingle Bells',
 			artist: 'Traditional',
-			requestedBySlug: 'dex',
+			isAnonymous: false,
+			authorSlug: 'dex',
 			voterSlugs: new Set(['dex', 'faye']),
 			isPlayed: false
 		},
@@ -24,7 +26,8 @@ export function createSongRequestSeed(): SongRequest[] {
 			id: newId(),
 			title: 'Silent Night',
 			artist: 'Traditional',
-			requestedBySlug: 'andi',
+			isAnonymous: false,
+			authorSlug: 'andi',
 			voterSlugs: new Set(['andi']),
 			isPlayed: true
 		}

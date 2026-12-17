@@ -15,7 +15,7 @@ export class HttpActivityIdeaService implements ActivityIdeaService {
 		this.#api = api;
 	}
 
-	getPool(): Promise<readonly ActivityIdea[]> {
+	getPool(_viewerSlug: string): Promise<readonly ActivityIdea[]> {
 		return this.#api.getJson<ActivityIdea[]>(IDEAS);
 	}
 
@@ -23,7 +23,8 @@ export class HttpActivityIdeaService implements ActivityIdeaService {
 		return this.#write('POST', IDEAS, {
 			title: idea.title.trim(),
 			kind: idea.kind,
-			details: idea.details.trim()
+			details: idea.details.trim(),
+			isAnonymous: idea.isAnonymous
 		});
 	}
 

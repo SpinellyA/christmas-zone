@@ -5,7 +5,6 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import {
 		canRemoveIdea,
-		hasHearted,
 		type ActivityIdea,
 		type NewActivityIdea
 	} from '#lib/features/activities/activityIdea.ts';
@@ -22,7 +21,7 @@
 	const viewerSlug = $derived(viewerSession.viewer?.slug ?? null);
 
 	async function load() {
-		pool = await activityIdeaService.getPool();
+		pool = viewerSlug ? await activityIdeaService.getPool(viewerSlug) : null;
 	}
 
 	$effect(() => {
@@ -69,13 +68,11 @@
 	{:else if pool}
 		<ol class="hairline-list" aria-label="Activity ideas, most hearts first">
 			{#each pool as idea (idea.id)}
-				{@const isHearted = hasHearted(idea, viewerSlug)}
 				<ActivityIdeaRow
 					{idea}
-					suggestedBy={data.people.get(idea.suggestedBySlug)}
-					{isHearted}
-					canRemove={canRemoveIdea(idea, viewerSlug, viewerSession.isHost)}
-					onToggleHeart={() => change((me) => activityIdeaService.setHeart(idea.id, !isHearted, me))}
+					suggestedBy={data.people.get(idea.suggestedBySlug ?? '')}
+					canRemove={canRemoveIdea(idea, viewerSession.isHost)}
+					onToggleHeart={() => change((me) => activityIdeaService.setHeart(idea.id, !idea.isHearted, me))}
 					onRemove={() => change(() => activityIdeaService.remove(idea.id))}
 				/>
 			{/each}

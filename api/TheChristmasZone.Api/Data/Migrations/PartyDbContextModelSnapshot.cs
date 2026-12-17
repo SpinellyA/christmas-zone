@@ -32,6 +32,9 @@ namespace TheChristmasZone.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsAnonymous")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasColumnType("text");
@@ -529,6 +532,9 @@ namespace TheChristmasZone.Api.Data.Migrations
                     b.Property<string>("Artist")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsAnonymous")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsPlayed")
                         .HasColumnType("boolean");

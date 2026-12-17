@@ -3,13 +3,10 @@
 	import { toasts, viewerSession } from '#lib/app/appState.svelte.ts';
 	import { songRequestService } from '#lib/app/services.ts';
 	import Button from '#lib/components/Button.svelte';
+	import LightSwitch from '#lib/components/LightSwitch.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import {
-		canMarkPlayed,
-		canRequest,
-		hasVoted
-	} from '#lib/features/playlist/playlistPermissions.ts';
+	import { canMarkPlayed, canRequest } from '#lib/features/playlist/playlistPermissions.ts';
 	import type { SongRequest } from '#lib/features/playlist/songRequest.ts';
 	import SongRow from '#lib/features/playlist/SongRow.svelte';
 	import { problemMessageOf } from '#lib/shared/http/apiProblem.ts';
@@ -20,12 +17,13 @@
 	let queue: readonly SongRequest[] = $state([]);
 	let title = $state('');
 	let artist = $state('');
+	let isAnonymous = $state(false);
 
 	const viewer = $derived(viewerSession.viewer);
 	const viewerSlug = $derived(viewer?.slug ?? null);
 
 	async function load() {
-		queue = await songRequestService.getQueue();
+		queue = viewerSlug ? await songRequestService.getQueue(viewerSlug) : [];
 	}
 
 	// Read the queue now, and again whenever it changes (with the API: live, as other friends request and heart songs).
@@ -64,12 +62,13 @@
 			return;
 		}
 		const requester = viewerSlug;
-		if (!(await change(() => songRequestService.request(title, artist, requester)))) {
+		if (!(await change(() => songRequestService.request({ title, artist, isAnonymous }, requester)))) {
 			return; // keep what was typed
 		}
 		toasts.show(`Requested “${title.trim()}”.`, 'success');
 		title = '';
 		artist = '';
+		isAnonymous = false;
 	}
 </script>
 
@@ -86,8 +85,7 @@
 		{#each queue as request (request.id)}
 			<SongRow
 				{request}
-				requestedBy={data.people.get(request.requestedBySlug)}
-				hasVoted={hasVoted(request, viewerSlug)}
+				requestedBy={data.people.get(request.requestedBySlug ?? '')}
 				canMarkPlayed={canMarkPlayed(viewerSession.isHost)}
 				onToggleVote={() => toggleVote(request)}
 				onMarkPlayed={() => markPlayed(request)}
@@ -100,6 +98,9 @@
 		<form class="request-form" onsubmit={requestSong}>
 			<TextField label="Song title" bind:value={title} required maxlength={80} />
 			<TextField label="Artist" bind:value={artist} required maxlength={60} />
+			<div class="request-anonymous">
+				<LightSwitch label="Stay anonymous" hint="Nobody sees who asked, not even the Host." bind:checked={isAnonymous} />
+			</div>
 			<Button type="submit" disabled={!canRequest(title, artist)}>Request song</Button>
 		</form>
 	</section>
@@ -118,12 +119,11 @@
 
 	@media (min-width: 720px) {
 		.request-form {
-			grid-template-columns: 2fr 1.4fr auto;
-			align-items: end;
+			grid-template-columns: 2fr 1.4fr;
 		}
 
-		.request-form > :global(.button) {
-			min-height: 46px;
+		.request-anonymous {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

@@ -1,13 +1,14 @@
-import type { ActivityIdea } from './activityIdea.ts';
+import type { StoredActivityIdea } from './storedActivityIdea.ts';
 
 /** A few ideas for the mock data. */
-export const activityIdeaSeed: readonly ActivityIdea[] = [
+export const activityIdeaSeed: readonly StoredActivityIdea[] = [
 	{
 		id: 'idea-werewolf',
 		title: 'Werewolf',
 		kind: 'Game',
 		details: 'One narrator, everyone else lies. Best with at least eight of us.',
-		suggestedBySlug: 'bea',
+		isAnonymous: false,
+		authorSlug: 'bea',
 		voterSlugs: ['bea', 'dex', 'tala']
 	},
 	{
@@ -15,7 +16,8 @@ export const activityIdeaSeed: readonly ActivityIdea[] = [
 		title: 'Midnight walk to Tops',
 		kind: 'Event',
 		details: '',
-		suggestedBySlug: 'sky',
+		isAnonymous: false,
+		authorSlug: 'sky',
 		voterSlugs: ['sky', 'pia']
 	}
 ];

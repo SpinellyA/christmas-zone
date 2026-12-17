@@ -1,5 +1,6 @@
 using FastEndpoints;
 using TheChristmasZone.Api.Data;
+using TheChristmasZone.Api.Shared.Security;
 
 namespace TheChristmasZone.Api.Features.Activities;
 
@@ -12,5 +13,5 @@ public sealed class GetActivityPoolEndpoint(PartyDbContext db) : EndpointWithout
     }
 
     public override async Task HandleAsync(CancellationToken ct) =>
-        await Send.OkAsync(await ActivityPool.LoadAsync(db, ct), ct);
+        await Send.OkAsync(await ActivityPool.LoadAsync(db, SignedInFriend.SlugOf(User), ct), ct);
 }

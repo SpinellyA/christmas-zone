@@ -28,6 +28,7 @@ public sealed class RequestSongEndpoint(PartyDbContext db, TimeProvider clock, P
             Title = request.Title.Trim(),
             Artist = request.Artist.Trim(),
             RequestedBy = me,
+            IsAnonymous = request.IsAnonymous,
             RequestedAt = clock.GetUtcNow(),
             Votes = [new SongVote { Participant = me }]
         };
@@ -37,7 +38,6 @@ public sealed class RequestSongEndpoint(PartyDbContext db, TimeProvider clock, P
         await live.SongsChangedAsync(song.Id, CancellationToken.None);
 
         await Send.ResponseAsync(
-            new SongRequestResponse(song.Id, song.Title, song.Artist, me.Slug, [me.Slug], song.IsPlayed),
-            StatusCodes.Status201Created, ct);
+            (await SongQueue.FindAsync(db, song.Id, mySlug, ct))!, StatusCodes.Status201Created, ct);
     }
 }

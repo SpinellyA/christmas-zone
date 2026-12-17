@@ -19,7 +19,8 @@ public sealed class TakeBackVoteEndpoint(PartyDbContext db, PartyBroadcaster liv
 
     public override async Task HandleAsync(SongIdRequest request, CancellationToken ct)
     {
-        var song = await SongQueue.FindAsync(db, request.Id, ct);
+        var mySlug = SignedInFriend.SlugOf(User);
+        var song = await SongQueue.FindAsync(db, request.Id, mySlug, ct);
         if (song is null)
         {
             await Send.NotFoundAsync(ct);
@@ -31,8 +32,7 @@ public sealed class TakeBackVoteEndpoint(PartyDbContext db, PartyBroadcaster liv
             ThrowError(SongVoteRules.AlreadyPlayedMessage, StatusCodes.Status409Conflict);
         }
 
-        var mySlug = SignedInFriend.SlugOf(User);
-        if (SongVoteRules.ShouldRemoveVote(song.VoterSlugs, mySlug))
+        if (song.IsHearted)
         {
             await db.SongVotes
                 .Where(vote => vote.SongRequestId == song.Id && vote.Participant.Slug == mySlug)
@@ -41,6 +41,6 @@ public sealed class TakeBackVoteEndpoint(PartyDbContext db, PartyBroadcaster liv
             await live.SongsChangedAsync(song.Id, CancellationToken.None);
         }
 
-        await Send.OkAsync((await SongQueue.FindAsync(db, request.Id, ct))!, ct);
+        await Send.OkAsync((await SongQueue.FindAsync(db, request.Id, mySlug, ct))!, ct);
     }
 }

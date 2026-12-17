@@ -1,46 +1,44 @@
 import { describe, expect, it } from 'vitest';
 import { ApiClient } from '#lib/shared/http/apiClient.ts';
 import { fakeFetch } from '#lib/shared/http/fakeFetch.ts';
-import { canRemoveIdea, hasHearted } from './activityIdea.ts';
+import { canRemoveIdea } from './activityIdea.ts';
 import { activityIdeaSeed } from './activityIdeaSeed.ts';
 import { HttpActivityIdeaService } from './httpActivityIdeaService.ts';
 import { InMemoryActivityIdeaService } from './inMemoryActivityIdeaService.ts';
 
-const werewolf = activityIdeaSeed[0]; // Bea's, hearted by Bea, Dex and Tala
-
-describe('activity idea rules', () => {
-	it('knows whose heart is on an idea', () => {
-		expect(hasHearted(werewolf, 'dex')).toBe(true);
-		expect(hasHearted(werewolf, 'mika')).toBe(false);
-		expect(hasHearted(werewolf, null)).toBe(false);
-	});
-
-	it('only its author or the Host removes an idea', () => {
-		expect(canRemoveIdea(werewolf, 'bea', false)).toBe(true);
-		expect(canRemoveIdea(werewolf, 'andi', true)).toBe(true);
-		expect(canRemoveIdea(werewolf, 'mika', false)).toBe(false);
-	});
-});
+const karaoke = { title: ' Karaoke ', kind: 'Event', details: ' ', isAnonymous: false } as const;
 
 describe('InMemoryActivityIdeaService', () => {
 	it('a new idea starts with its author’s heart, and hearts lift it up the pool', async () => {
 		const service = new InMemoryActivityIdeaService();
-		await service.suggest({ title: ' Karaoke ', kind: 'Event', details: ' ' }, 'mika');
-		const karaoke = (await service.getPool()).at(-1)!;
+		await service.suggest(karaoke, 'mika');
+		const added = (await service.getPool('mika')).at(-1)!;
 
-		expect(karaoke).toMatchObject({ title: 'Karaoke', details: '', voterSlugs: ['mika'] });
+		expect(added).toMatchObject({ title: 'Karaoke', details: '', suggestedBySlug: 'mika', hearts: 1, isHearted: true });
 
 		for (const friend of ['bea', 'dex', 'sky', 'sky']) {
-			await service.setHeart(karaoke.id, true, friend);
+			await service.setHeart(added.id, true, friend);
 		}
-		expect((await service.getPool())[0]).toMatchObject({ id: karaoke.id, voterSlugs: ['mika', 'bea', 'dex', 'sky'] });
+		expect((await service.getPool('sky'))[0]).toMatchObject({ id: added.id, hearts: 4, isHearted: true });
 
-		await service.setHeart(karaoke.id, false, 'sky');
-		await service.remove(werewolf.id);
-		expect((await service.getPool()).map((idea) => idea.voterSlugs.length)).toEqual([3, 2]);
+		await service.setHeart(added.id, false, 'sky');
+		await service.remove(activityIdeaSeed[0].id);
+		expect((await service.getPool('sky')).map((idea) => idea.hearts)).toEqual([3, 2]);
+	});
+
+	it('an anonymous idea names nobody, but its author can still remove it', async () => {
+		const service = new InMemoryActivityIdeaService();
+		await service.suggest({ ...karaoke, isAnonymous: true }, 'mika');
+		const mine = (await service.getPool('mika')).at(-1)!;
+		const theirs = (await service.getPool('bea')).at(-1)!;
+
+		expect(theirs).toMatchObject({ suggestedBySlug: null, isMine: false, hearts: 1 });
+		expect(JSON.stringify(theirs)).not.toContain('mika');
+		expect(canRemoveIdea(mine, false)).toBe(true);
+		expect(canRemoveIdea(theirs, false)).toBe(false);
+		expect(canRemoveIdea(theirs, true)).toBe(true); // the Host
 	});
 });
-
 describe('HttpActivityIdeaService', () => {
 	it('sends each change to its route and tells the page', async () => {
 		const fetch = fakeFetch({
@@ -53,7 +51,7 @@ describe('HttpActivityIdeaService', () => {
 		let changes = 0;
 		service.onPoolChanged(() => changes++);
 
-		await service.suggest({ title: ' Karaoke ', kind: 'Event', details: '' }, 'mika');
+		await service.suggest(karaoke, 'mika');
 		await service.setHeart('i1', true, 'mika');
 		await service.setHeart('i1', false, 'mika');
 		await service.remove('i1');
@@ -64,7 +62,7 @@ describe('HttpActivityIdeaService', () => {
 			'DELETE /api/activity-ideas/i1/vote',
 			'DELETE /api/activity-ideas/i1'
 		]);
-		expect(fetch.requests[0].body).toEqual({ title: 'Karaoke', kind: 'Event', details: '' });
+		expect(fetch.requests[0].body).toEqual({ title: 'Karaoke', kind: 'Event', details: '', isAnonymous: false });
 		expect(changes).toBe(4);
 	});
 });

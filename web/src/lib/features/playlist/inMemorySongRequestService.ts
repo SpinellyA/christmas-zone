@@ -1,26 +1,37 @@
 import { EventSource } from '#lib/shared/events/eventSource.ts';
 import { newId } from '#lib/shared/ids/newId.ts';
-import { votesFor, type SongRequest } from './songRequest.ts';
+import type { NewSongRequest } from './songRequest.ts';
 import { createSongRequestSeed } from './songRequestSeed.ts';
 import type { SongRequestService } from './songRequestService.ts';
+import type { StoredSongRequest } from './storedSongRequest.ts';
 
 export class InMemorySongRequestService implements SongRequestService {
-	#requests: SongRequest[] = createSongRequestSeed();
+	#requests: StoredSongRequest[] = createSongRequestSeed();
 	readonly #queueChanged = new EventSource();
 
-	async getQueue() {
-		return [...this.#requests].sort(
-			(a, b) => Number(a.isPlayed) - Number(b.isPlayed) || votesFor(b) - votesFor(a)
-		);
+	async getQueue(viewerSlug: string) {
+		return this.#requests
+			.map((request) => ({
+				id: request.id,
+				title: request.title,
+				artist: request.artist,
+				requestedBySlug: request.isAnonymous ? null : request.authorSlug,
+				hearts: request.voterSlugs.size,
+				isHearted: request.voterSlugs.has(viewerSlug),
+				isMine: request.authorSlug === viewerSlug,
+				isPlayed: request.isPlayed
+			}))
+			.sort((a, b) => Number(a.isPlayed) - Number(b.isPlayed) || b.hearts - a.hearts);
 	}
 
-	async request(title: string, artist: string, requestedBySlug: string) {
+	async request(song: NewSongRequest, viewerSlug: string) {
 		this.#requests.push({
 			id: newId(),
-			title: title.trim(),
-			artist: artist.trim(),
-			requestedBySlug,
-			voterSlugs: new Set([requestedBySlug]),
+			title: song.title.trim(),
+			artist: song.artist.trim(),
+			isAnonymous: song.isAnonymous,
+			authorSlug: viewerSlug,
+			voterSlugs: new Set([viewerSlug]),
 			isPlayed: false
 		});
 		this.#queueChanged.raise();
@@ -46,7 +57,7 @@ export class InMemorySongRequestService implements SongRequestService {
 		return this.#queueChanged.listen(listener);
 	}
 
-	#replace(requestId: string, change: (request: SongRequest) => SongRequest) {
+	#replace(requestId: string, change: (request: StoredSongRequest) => StoredSongRequest) {
 		this.#requests = this.#requests.map((request) =>
 			request.id === requestId ? change(request) : request
 		);

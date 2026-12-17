@@ -28,7 +28,7 @@ public sealed class TakeBackActivityHeartEndpoint(PartyDbContext db, PartyBroadc
             await live.ActivityIdeasChangedAsync(CancellationToken.None);
         }
 
-        var idea = await ActivityPool.FindAsync(db, request.Id, ct);
+        var idea = await ActivityPool.FindAsync(db, request.Id, mySlug, ct);
         if (idea is null)
         {
             await Send.NotFoundAsync(ct);

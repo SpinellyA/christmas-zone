@@ -141,12 +141,12 @@ It listens on **http://localhost:5300**. Try http://localhost:5300/api/party in 
 | `DELETE /api/potluck/seats/{id}` | Friend | Remove a seat (204): its opener while unclaimed, or the Host. 403 otherwise; 409 for a claimed seat while locked |
 | `GET /api/tab` | Friend (not the TV) | The Tab. See "Potluck and The Tab" |
 | `PUT /api/tab/me` | Friend | `{ agreed, tankAmount }`: agree and/or tank |
-| `GET /api/activity-ideas` | Friend | The activity pool: `{ id, title, kind, details, suggestedBySlug, voterSlugs }`, most hearts first |
-| `POST /api/activity-ideas` | Friend | Suggest one `{ title, kind, details? }` (201); `kind` is `Game`, `Event` or `Other`. It gets your heart |
+| `GET /api/activity-ideas` | Friend | The activity pool: `{ id, title, kind, details, suggestedBySlug, hearts, isHearted, isMine }`, most hearts first. See "Staying anonymous" |
+| `POST /api/activity-ideas` | Friend | Suggest one `{ title, kind, details?, isAnonymous? }` (201); `kind` is `Game`, `Event` or `Other`. It gets your heart |
 | `PUT /api/activity-ideas/{id}/vote`, `DELETE ...` | Friend | Heart an idea (once per person), or take your heart back |
 | `DELETE /api/activity-ideas/{id}` | Friend | Remove your own idea (204); the Host can remove any. 403 otherwise |
 | `GET /api/songs` | Friend | The request queue: unplayed first, most hearts first |
-| `POST /api/songs` | Friend | Ask for a song `{ title, artist }` (201); it gets your heart |
+| `POST /api/songs` | Friend | Ask for a song `{ title, artist, isAnonymous? }` (201); it gets your heart |
 | `PUT /api/songs/{id}/vote` | Friend | Heart a song (once per person: twice still counts once). 409 once played |
 | `DELETE /api/songs/{id}/vote` | Friend | Take your heart back. 409 once played |
 | `POST /api/songs/{id}/played` | Host | Mark a song played |
@@ -386,6 +386,11 @@ Example: seats Lechon ₱6,000 (Bea) and Ice ₱400 (Dex) on the tab, five frien
 Two friends can trade who they're buying for, while the state is `Drawn`. One asks, the other accepts, and the server tries the swap first (`SantaSwapRules`): afterwards **nobody may buy for themselves and no two people may buy for each other**. In a single ring that rules out the two people on either side of you, so it takes at least 6 people for any swap to work.
 
 A sender is never told that a swap couldn't work, because the reason would point at their Secret Santa. The request goes out anyway, the person asked sees that it can't be accepted, and a "no" looks the same either way. A redraw clears all requests.
+
+
+### Staying anonymous
+
+A song request or activity idea can be sent with `isAnonymous: true`. Then its author's slug is `null` for everyone, the Host included; only the author's own answers say `isMine`. Hearts are counted but never named, because the author's heart is always the first one. The author is still stored in the database, so they can remove their own idea.
 
 ### Production settings
 

@@ -19,7 +19,8 @@ public sealed class VoteForSongEndpoint(PartyDbContext db, PartyBroadcaster live
 
     public override async Task HandleAsync(SongIdRequest request, CancellationToken ct)
     {
-        var song = await SongQueue.FindAsync(db, request.Id, ct);
+        var mySlug = SignedInFriend.SlugOf(User);
+        var song = await SongQueue.FindAsync(db, request.Id, mySlug, ct);
         if (song is null)
         {
             await Send.NotFoundAsync(ct);
@@ -31,8 +32,7 @@ public sealed class VoteForSongEndpoint(PartyDbContext db, PartyBroadcaster live
             ThrowError(SongVoteRules.AlreadyPlayedMessage, StatusCodes.Status409Conflict);
         }
 
-        var mySlug = SignedInFriend.SlugOf(User);
-        if (SongVoteRules.ShouldAddVote(song.VoterSlugs, mySlug))
+        if (!song.IsHearted)
         {
             var myId = await db.Participants.Where(person => person.Slug == mySlug).Select(person => person.Id).FirstAsync(ct);
             db.SongVotes.Add(new SongVote { SongRequestId = song.Id, ParticipantId = myId });
@@ -41,6 +41,6 @@ public sealed class VoteForSongEndpoint(PartyDbContext db, PartyBroadcaster live
             await live.SongsChangedAsync(song.Id, CancellationToken.None);
         }
 
-        await Send.OkAsync((await SongQueue.FindAsync(db, request.Id, ct))!, ct);
+        await Send.OkAsync((await SongQueue.FindAsync(db, request.Id, mySlug, ct))!, ct);
     }
 }

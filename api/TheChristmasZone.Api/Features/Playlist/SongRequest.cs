@@ -12,6 +12,9 @@ public class SongRequest
     public int RequestedById { get; set; }
     public Participant RequestedBy { get; set; } = null!;
 
+    /// <summary>They asked to stay unnamed: nobody is told who requested it, not even the Host.</summary>
+    public bool IsAnonymous { get; set; }
+
     /// <summary>When it was asked for (server clock). Breaks ties between songs with the same votes.</summary>
     public DateTimeOffset RequestedAt { get; set; }
 

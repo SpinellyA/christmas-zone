@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { HttpAwardService, type AwardsDto } from '#lib/features/awards/httpAwardService.ts';
 import { areWinnersKnown } from '#lib/features/awards/awardsSeal.ts';
-import {
-	HttpSongRequestService,
-	type SongRequestDto
-} from '#lib/features/playlist/httpSongRequestService.ts';
+import { HttpSongRequestService } from '#lib/features/playlist/httpSongRequestService.ts';
+import type { SongRequest } from '#lib/features/playlist/songRequest.ts';
 import { ApiClient } from '#lib/shared/http/apiClient.ts';
 import { problemMessageOf } from '#lib/shared/http/apiProblem.ts';
 import { fakeAnswer, fakeFetch } from '#lib/shared/http/fakeFetch.ts';
@@ -99,38 +97,32 @@ describe('HttpPotluckService', () => {
 	});
 });
 describe('HttpSongRequestService', () => {
-	const deckTheHalls: SongRequestDto = {
+	const deckTheHalls: SongRequest = {
 		id: 'deck',
 		title: 'Deck the Halls',
 		artist: 'Traditional',
 		requestedBySlug: 'tala',
-		voterSlugs: ['tala', 'sky'],
+		hearts: 2,
+		isHearted: false,
+		isMine: false,
 		isPlayed: false
 	};
 
-	it('reads the queue with the voters as a set', async () => {
-		const { client } = api({ '/api/songs': [deckTheHalls] });
-
-		const [song] = await new HttpSongRequestService(client).getQueue();
-
-		expect(song.voterSlugs).toEqual(new Set(['tala', 'sky']));
-	});
-
 	it('a heart goes on with PUT, or comes off with DELETE if it was already yours', async () => {
 		const { client, fetch } = api({
-			'/api/songs': [deckTheHalls],
+			'/api/songs': [deckTheHalls, { ...deckTheHalls, id: 'jingle', isHearted: true }],
 			'PUT /api/songs/deck/vote': deckTheHalls,
-			'DELETE /api/songs/deck/vote': deckTheHalls
+			'DELETE /api/songs/jingle/vote': deckTheHalls
 		});
 		const service = new HttpSongRequestService(client);
 
 		await service.toggleVote('deck', 'mika');
-		await service.toggleVote('deck', 'sky');
+		await service.toggleVote('jingle', 'mika');
 
 		const writes = calls(fetch).filter(([method]) => method !== 'GET');
 		expect(writes).toEqual([
 			['PUT', '/api/songs/deck/vote', null],
-			['DELETE', '/api/songs/deck/vote', null]
+			['DELETE', '/api/songs/jingle/vote', null]
 		]);
 	});
 
@@ -141,11 +133,11 @@ describe('HttpSongRequestService', () => {
 		});
 		const service = new HttpSongRequestService(client);
 
-		await service.request(' Let It Snow ', ' Traditional ', 'mika');
+		await service.request({ title: ' Let It Snow ', artist: ' Traditional ', isAnonymous: true }, 'mika');
 		await service.markPlayed('deck');
 
 		expect(calls(fetch)).toEqual([
-			['POST', '/api/songs', { title: 'Let It Snow', artist: 'Traditional' }],
+			['POST', '/api/songs', { title: 'Let It Snow', artist: 'Traditional', isAnonymous: true }],
 			['POST', '/api/songs/deck/played', null]
 		]);
 	});

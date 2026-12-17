@@ -28,10 +28,25 @@ public sealed class SongWriteTests(PartyApiFactory factory)
         var queue = await mika.GetFromJsonAsync<List<SongRequestResponse>>("/api/songs", ApiJson.Options);
 
         Assert.Equal("mika", song.RequestedBySlug);
-        Assert.Equal(["mika"], song.VoterSlugs);
+        Assert.Equal((1, true, true), (song.Hearts, song.IsHearted, song.IsMine));
         Assert.Contains(queue!, queued => queued.Id == song.Id);
         Assert.Equal("Deck the Halls", queue![0].Title); // still the most hearts
         Assert.True(queue[^1].IsPlayed); // played songs sink to the bottom
+    }
+
+    [Fact]
+    public async Task An_anonymous_request_never_names_who_asked_even_to_the_Host()
+    {
+        var mika = await factory.CreateSignedInClientAsync();
+        var andi = await factory.CreateSignedInClientAsync(PartyApiFactory.Andi);
+
+        var created = await ReadAsync(await mika.PostAsJsonAsync("/api/songs",
+            new { title = "Guilty pleasure", artist = "Traditional", isAnonymous = true }));
+        var asHost = (await andi.GetFromJsonAsync<List<SongRequestResponse>>("/api/songs", ApiJson.Options))!
+            .Single(song => song.Id == created.Id);
+
+        Assert.Equal((null, true), (created.RequestedBySlug, created.IsMine));
+        Assert.Equal((null, 1, false, false), (asHost.RequestedBySlug, asHost.Hearts, asHost.IsHearted, asHost.IsMine));
     }
 
     [Fact]
@@ -45,9 +60,9 @@ public sealed class SongWriteTests(PartyApiFactory factory)
         var votedAgain = await ReadAsync(await sky.PutAsync($"/api/songs/{song.Id}/vote", null));
         var unvoted = await ReadAsync(await sky.DeleteAsync($"/api/songs/{song.Id}/vote"));
 
-        Assert.Equal(["mika", "sky"], voted.VoterSlugs);
-        Assert.Equal(["mika", "sky"], votedAgain.VoterSlugs);
-        Assert.Equal(["mika"], unvoted.VoterSlugs);
+        Assert.Equal((2, true), (voted.Hearts, voted.IsHearted));
+        Assert.Equal(2, votedAgain.Hearts);
+        Assert.Equal((1, false), (unvoted.Hearts, unvoted.IsHearted));
     }
 
     [Fact]

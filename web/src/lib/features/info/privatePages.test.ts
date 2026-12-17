@@ -4,8 +4,7 @@ import { partyNightAt } from '#lib/features/party/partyNight.ts';
 import { partySeed } from '#lib/features/party/partySeed.ts';
 import { participantSeed } from '#lib/features/participants/participantSeed.ts';
 import { peopleBySlug } from '#lib/features/participants/peopleBySlug.ts';
-import { canMarkPlayed, canRequest, hasVoted } from '#lib/features/playlist/playlistPermissions.ts';
-import { createSongRequestSeed } from '#lib/features/playlist/songRequestSeed.ts';
+import { canMarkPlayed, canRequest } from '#lib/features/playlist/playlistPermissions.ts';
 import { sectionIdOf } from './sectionId.ts';
 
 describe('Small rules behind the private pages', () => {
@@ -22,14 +21,6 @@ describe('Small rules behind the private pages', () => {
 	it('only the Host marks songs as played (there is no DJ any more)', () => {
 		expect(canMarkPlayed(true)).toBe(true);
 		expect(canMarkPlayed(false)).toBe(false);
-	});
-
-	it('knows whose heart is on which song', () => {
-		const deckTheHalls = createSongRequestSeed()[0];
-
-		expect(hasVoted(deckTheHalls, 'bea')).toBe(true);
-		expect(hasVoted(deckTheHalls, 'mika')).toBe(false);
-		expect(hasVoted(deckTheHalls, null)).toBe(false);
 	});
 
 	it('a song request needs a title and an artist', () => {

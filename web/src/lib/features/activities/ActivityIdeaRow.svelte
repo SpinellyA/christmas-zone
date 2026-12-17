@@ -6,36 +6,32 @@
 	import Button from '#lib/components/Button.svelte';
 	import HeartVote from '#lib/components/HeartVote.svelte';
 	import IconButton from '#lib/components/IconButton.svelte';
-	import PersonAvatar from '#lib/components/PersonAvatar.svelte';
+	import PostedBy from '#lib/components/PostedBy.svelte';
 	import type { Participant } from '#lib/features/participants/participant.ts';
 	import { activityKindLabel, type ActivityIdea } from './activityIdea.ts';
 
 	interface Props {
 		idea: ActivityIdea;
-		/** Unknown if they've since left the list. */
+		/** Unknown if they're anonymous, or have since left the list. */
 		suggestedBy: Participant | undefined;
-		isHearted: boolean;
 		canRemove: boolean;
 		onToggleHeart: () => void;
 		onRemove: () => void;
 	}
 
-	let { idea, suggestedBy, isHearted, canRemove, onToggleHeart, onRemove }: Props = $props();
+	let { idea, suggestedBy, canRemove, onToggleHeart, onRemove }: Props = $props();
 
 	let isConfirming = $state(false);
 </script>
 
 <li class="idea">
-	<HeartVote label={idea.title} votes={idea.voterSlugs.length} isMine={isHearted} onclick={onToggleHeart} />
+	<HeartVote label={idea.title} votes={idea.hearts} isMine={idea.isHearted} onclick={onToggleHeart} />
 	<div class="idea-text">
 		<span class="row-title">{idea.title}</span>
 		{#if idea.details}<p class="idea-details">{idea.details}</p>{/if}
 		<span class="row-meta">
 			{activityKindLabel(idea.kind)} · from
-			<span class="idea-author">
-				{#if suggestedBy}<PersonAvatar person={suggestedBy} size="20px" />{/if}
-				{suggestedBy?.tag ?? idea.suggestedBySlug}
-			</span>
+			<PostedBy slug={idea.suggestedBySlug} person={suggestedBy} isMine={idea.isMine} />
 		</span>
 	</div>
 	{#if isConfirming}
@@ -70,13 +66,6 @@
 		margin: 2px 0 4px;
 		max-width: 60ch;
 		white-space: pre-line;
-	}
-
-	.idea-author {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		vertical-align: middle;
 	}
 
 	.idea-confirm {

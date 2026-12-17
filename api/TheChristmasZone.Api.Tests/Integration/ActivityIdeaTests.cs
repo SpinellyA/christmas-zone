@@ -46,7 +46,7 @@ public sealed class ActivityIdeaTests(PartyApiFactory factory) : IAsyncLifetime
 
         Assert.Equal(("Werewolf", ActivityKind.Game, "Bring cards.", "mika"),
             (idea.Title, idea.Kind, idea.Details, idea.SuggestedBySlug));
-        Assert.Equal(["mika"], idea.VoterSlugs);
+        Assert.Equal((1, true, true), (idea.Hearts, idea.IsHearted, idea.IsMine));
         Assert.Contains(await PoolAsync(_sky), seen => seen.Id == idea.Id);
     }
 
@@ -61,9 +61,9 @@ public sealed class ActivityIdeaTests(PartyApiFactory factory) : IAsyncLifetime
         var order = (await PoolAsync(_mika)).Select(idea => idea.Id).ToList();
         var takenBack = await ReadAsync(await _sky.DeleteAsync($"{Ideas}/{second.Id}/vote"));
 
-        Assert.Equal(["mika", "sky"], hearted.VoterSlugs);
+        Assert.Equal((2, true, false), (hearted.Hearts, hearted.IsHearted, hearted.IsMine));
         Assert.Equal([second.Id, first.Id], order);
-        Assert.Equal(["mika"], takenBack.VoterSlugs);
+        Assert.Equal((1, false), (takenBack.Hearts, takenBack.IsHearted));
     }
 
     [Fact]
@@ -78,6 +78,25 @@ public sealed class ActivityIdeaTests(PartyApiFactory factory) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NoContent, (await _mika.DeleteAsync($"{Ideas}/{first.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await andi.DeleteAsync($"{Ideas}/{second.Id}")).StatusCode);
         Assert.Empty(await PoolAsync(_mika));
+    }
+
+    [Fact]
+    public async Task An_anonymous_idea_never_names_its_author_to_anyone_but_they_can_still_remove_it()
+    {
+        var andi = await factory.CreateSignedInClientAsync(PartyApiFactory.Andi);
+        var created = await _mika.PostAsJsonAsync(Ideas, new { title = "Truth serum", kind = "Other", isAnonymous = true });
+        var mine = await ReadAsync(created);
+
+        Assert.True(mine.IsMine);
+        foreach (var friend in new[] { _sky, andi }) // not even the Host
+        {
+            var json = await friend.GetStringAsync(Ideas);
+            Assert.Contains("Truth serum", json);
+            Assert.DoesNotContain("mika", json, StringComparison.OrdinalIgnoreCase);
+            Assert.False((await PoolAsync(friend)).Single().IsMine);
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _mika.DeleteAsync($"{Ideas}/{mine.Id}")).StatusCode);
     }
 
     [Theory]
